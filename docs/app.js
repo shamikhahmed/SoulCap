@@ -6937,8 +6937,24 @@
       }
 
       var splash = $('#splash');
+      var splashTimeout = null;
       function dismissSplash() {
+        if (splashTimeout) {
+          clearTimeout(splashTimeout);
+          splashTimeout = null;
+        }
         if (!splash || splash.classList.contains('gone')) return;
+        try {
+          sessionStorage.setItem('soulcap_splash_seen', '1');
+        } catch (ssErr) {}
+        var splashReduced = false;
+        try {
+          splashReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        } catch (rmErr) {}
+        if (splashReduced) {
+          splash.classList.add('gone');
+          return;
+        }
         function hide() { splash.classList.add('gone'); }
         if (document.startViewTransition) {
           try {
@@ -6950,9 +6966,28 @@
         splash.classList.add('splash-exit');
         setTimeout(hide, 480);
       }
+      var skipSplashWait = false;
+      try {
+        skipSplashWait = sessionStorage.getItem('soulcap_splash_seen') === '1';
+      } catch (ssGetErr) {}
+      if (!skipSplashWait) {
+        try {
+          skipSplashWait = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        } catch (ssRmErr) {}
+      }
       signatureSplash();
-      setTimeout(dismissSplash, state.onboarded ? 1600 : 2600);
-      if (splash) splash.addEventListener('click', dismissSplash);
+      if (skipSplashWait) {
+        if (splash) splash.classList.add('gone');
+        try {
+          sessionStorage.setItem('soulcap_splash_seen', '1');
+        } catch (ssSetErr) {}
+      } else {
+        splashTimeout = setTimeout(dismissSplash, state.onboarded ? 1600 : 2600);
+      }
+      if (splash) {
+        splash.addEventListener('click', dismissSplash);
+        window.addEventListener('keydown', dismissSplash, { once: true });
+      }
 
       /* Always register (do not wait for "load") — async catalog boot often finishes after load. */
       function registerSW() {

@@ -14,6 +14,7 @@ var ASSETS = [
   'index.html',
   'VERSION.json',
   'brand.css',
+  'cap-motion-tokens.css',
   'app.css',
   'brand-palette.js',
   'data.js',
