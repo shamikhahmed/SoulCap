@@ -953,6 +953,18 @@
     setTimeout(function () { t.classList.remove('on'); }, 2200);
   }
 
+  /* A button that cannot go on yet says what it needs, beside itself. */
+  function sayNeeds(btn, field, msg) {
+    var note = btn.previousElementSibling;
+    if (!note || !note.classList.contains('needs')) {
+      note = el('p', { class: 'p-sm needs', role: 'status' });
+      btn.parentNode.insertBefore(note, btn);
+    }
+    note.textContent = '';
+    setTimeout(function () { note.textContent = msg; }, 30);
+    if (field) field.focus();
+  }
+
   /* ── Theme / motion / haptics ──────────────────────────────────────────── */
   var motionCap = { probed: false, weak: false, webgl: false, gsapReady: false, gsapLoading: false };
   function probeMotion() {
@@ -1027,7 +1039,8 @@
   }
   function mountOrb(key, holdSel, cssOrbSel) {
     destroyOrb(key);
-    if (!orbAllowed()) return;
+    /* The pacer is a paper lantern drawn in lantern.css; no glowing sphere over it. */
+    if (!window.SOULCAP_WEBGL_ORB || !orbAllowed()) return;
     var hold = $(holdSel);
     if (!hold) return;
     loadOrbScript(function (api) {
@@ -1204,6 +1217,8 @@
       if (STRINGS.en.tabs[tab]) span.textContent = t('tabs.' + tab);
     });
     var fab = document.getElementById('helpFab');
+    var barHelp = document.getElementById('barHelp');
+    if (barHelp) barHelp.textContent = t('helpNow');
     if (fab) {
       fab.setAttribute('aria-label', t('helpNow'));
       var fabLabel = document.getElementById('fabLabel');
@@ -1409,7 +1424,7 @@
     document.body.style.overflow = 'hidden';
     renderPanicHelp($('#panicLinks')); renderVoiceToggle($('#panicVoice'), 'panic');
     mountOrb('panic', '.pacer-hold', '#pacer');
-    runPacer(); buzz(18); $('#panicExit').focus();
+    runPacer(); buzz(18); $('#panicExit').focus({ preventScroll: true }); $('#panic').scrollTop = 0;
   }
 
   // A small speaker control shown on panic + runner. Only appears if the user has
@@ -1614,11 +1629,16 @@
       if (traumaAware() && s.traumaCaution) return false;
       return true;
     });
-    if (!pool.length) pool = SKILLS.slice();
+    if (!pool.length) pool = SKILLS.filter(function (s) { return !(traumaAware() && s.traumaCaution); });
     var scored = pool.map(function (s) {
       var score = 0, why = [];
       var h = helpfulScore(s.id);
-      if (h > 0) { score += h; why.push('it has helped you before'); }
+      var learned = window.SoulSuggest ? window.SoulSuggest.weigh({
+        id: s.id, runs: state.skillRuns, checkins: state.checkins, feeling: last ? last.state : null
+      }) : { score: 0, why: [] };
+      score += learned.score;
+      why = why.concat(learned.why);
+      if (h > 0 && !learned.unhelpful) { score += h; if (!learned.why.length) why.push('it has helped you before'); }
       if (state.favourites.indexOf(s.id) !== -1) { score += 1.2; why.push('you saved it'); }
       if (last) {
         var profile = CHECKIN_PROFILES[last.state];
@@ -1766,8 +1786,8 @@
           p.appendChild(el('button', {
             class: 'btn',
             text: PATH_UI.continue,
-            onclick: function () {
-              if (!arrival) return;
+            onclick: function (e) {
+              if (!arrival) { sayNeeds(e.currentTarget, null, 'Pick the one that is closest first. “Not sure” counts.'); return; }
               step = 'chips'; draw();
             }
           }));
@@ -1804,8 +1824,8 @@
           p.appendChild(el('button', {
             class: 'btn',
             text: PATH_UI.continue,
-            onclick: function () {
-              if (!selectedIds().length) return;
+            onclick: function (e) {
+              if (!selectedIds().length) { sayNeeds(e.currentTarget, null, 'Pick at least one that fits, or go back.'); return; }
               step = 'result'; draw();
             }
           }));
@@ -3074,9 +3094,10 @@
     setSubviewBackgroundInert(true);
     document.body.style.overflow = 'hidden';
     host.scrollTop = top.scrollY || 0;
-    var focusable = body.querySelector('button, a, input, textarea, select');
-    if (focusable) focusable.focus();
-    else nav.querySelector('.nav-back').focus();
+    /* The title: a long page opens at its top, and no keyboard appears before it is asked for. */
+    var title = nav.querySelector('.nav-title');
+    title.setAttribute('tabindex', '-1');
+    title.focus({ preventScroll: true });
   }
   function pushView(opts) {
     if (!viewStack.length) {
@@ -3169,12 +3190,13 @@
         field = panel.querySelector(opts.autofocusField);
       }
       if (field) { field.focus(); return; }
+      /* The first control, if it is on screen; otherwise the title, so a long page opens at its top. */
       var btn = panel.querySelector('button, [href]');
-      if (btn) btn.focus();
-      else {
-        var any = panel.querySelector('input, select, textarea, a');
-        if (any) any.focus();
+      if (!btn || btn.getBoundingClientRect().bottom > window.innerHeight) {
+        btn = panel.querySelector('h1, h2, h3') || panel;
+        btn.setAttribute('tabindex', '-1');
       }
+      btn.focus({ preventScroll: true });
     }, 40);
   }
   function closeSheet() {
@@ -3307,7 +3329,6 @@
           p.appendChild(el('div', { class: 'notice', html:
             '<b>Gentle note.</b> Techniques that turn attention inward can stir things up if your past has been hard. Stop any time, and keep something grounding nearby.' }));
         }
-        p.appendChild(el('p', { class: 'p-sm', text: 'Source: ' + s.source }));
         p.appendChild(el('button', { class: 'btn', text: 'Begin', onclick: function () { closeSubview(); startSkill(s.id, true); } }));
         var fav = state.favourites.indexOf(s.id) !== -1;
         p.appendChild(el('button', { class: 'btn ghost', text: fav ? 'Saved — remove' : 'Save to my shortlist',
@@ -3316,6 +3337,8 @@
             if (i === -1) state.favourites.push(s.id); else state.favourites.splice(i, 1);
             save(); closeSubview(); render();
           } }));
+        p.appendChild(el('p', { class: 'eyebrow article-label', text: LIBRARY_UI.references }));
+        sourceList(p, s, ['Source: ' + s.source]);
       }
     });
   }
@@ -3452,7 +3475,7 @@
           if (skill) p.appendChild(el('button', { class: 'btn ghost', text: skill.name, onclick: function () { skillSheet(skill.id); } }));
         });
         p.appendChild(el('p', { class: 'eyebrow article-label', text: LIBRARY_UI.references }));
-        article.references.forEach(function (reference) { p.appendChild(el('p', { class: 'p-sm', text: reference })); });
+        sourceList(p, article, article.references);
         p.appendChild(el('button', { class: 'btn ghost', 'aria-pressed': bookmarked ? 'true' : 'false',
           text: bookmarked ? LIBRARY_UI.saved : LIBRARY_UI.save, onclick: function () {
             toggleLibraryBookmark(article.id);
@@ -3527,7 +3550,7 @@
         var flag = redFlagPanel(exp.redFlag);
         if (flag) p.appendChild(flag);
         p.appendChild(el('p', { class: 'eyebrow article-label', text: LIBRARY_UI.source }));
-        p.appendChild(el('p', { class: 'p-sm', text: exp.source || '' }));
+        sourceList(p, exp, [exp.source || '']);
         p.appendChild(el('p', { class: 'p-sm', text: REDFLAG_UI.notDiagnosis }));
       }
     });
@@ -3771,9 +3794,9 @@
           } }));
       });
       p.appendChild(chips);
-      p.appendChild(el('button', { class: 'btn', text: tUi('park', 'save', PARK_UI), onclick: function () {
+      p.appendChild(el('button', { class: 'btn', text: tUi('park', 'save', PARK_UI), onclick: function (e) {
         var tval = title.value.trim();
-        if (!tval) { title.focus(); return; }
+        if (!tval) { sayNeeds(e.currentTarget, title, 'Give it a few words first, so you can find it again.'); return; }
         var crisisText = tval + ' ' + body.value;
         var risk = assessRisk(crisisText);
         var entry = { id: existingId || uid(), title: tval.slice(0, 80), body: body.value.trim().slice(0, 500),
@@ -3807,7 +3830,7 @@
           ]);
           day.checkins.forEach(function (c) {
             var need = c.need ? (CHECKIN_DIRECT_NEEDS.filter(function (n) { return n.key === c.need; })[0] || {}).label : '';
-            block.appendChild(el('p', { class: 'p-sm', text: tUi('timeline', 'checkin', TIMELINE_UI) + ': ' + c.state + (need ? ' · ' + need : '') + (c.feeling ? ' · ' + c.feeling : '') }));
+            block.appendChild(el('p', { class: 'p-sm', text: tUi('timeline', 'checkin', TIMELINE_UI) + ': ' + (c.state ? c.state.charAt(0).toUpperCase() + c.state.slice(1) : '') + (need ? ' · ' + need : '') + (c.feeling ? ' · ' + c.feeling : '') }));
           });
           day.journals.forEach(function (e) {
             block.appendChild(el('p', { class: 'p-sm', text: tUi('timeline', 'journal', TIMELINE_UI) + ': ' + (e.title || 'Untitled') }));
@@ -4190,62 +4213,30 @@
         var fb = state.favourites.indexOf(b.id) !== -1 ? 2 : 0;
         return (fb + helpfulScore(b.id)) - (fa + helpfulScore(a.id));
       });
-      var featured = fitted[0];
+      var suggested = suggestSkill();
+      var featured = suggested.skill;
+      fitted = [featured].concat(fitted.filter(function (s) { return s !== featured; }));
       if (featured) {
         var fdm = DOMAIN_META[featured.domain];
         var featHero = el('div', { class: 'qd-hero calm-featured' });
         featHero.appendChild(el('div', { class: 'living-field', 'aria-hidden': 'true' }));
-        featHero.appendChild(el('p', { class: 'ht-meta', text: 'Featured · ' + fdm.label + ' · ' + featured.mins + ' min' }));
+        featHero.appendChild(el('p', { class: 'ht-meta', text: fdm.label + ' · ' + featured.mins + ' min' }));
         featHero.appendChild(el('h2', { class: 'ht-title', text: featured.name }));
         featHero.appendChild(el('p', { class: 'p-sm', text: featured.blurb }));
+        featHero.appendChild(el('p', { class: 'p-sm reason', text: reasonText(suggested) }));
         featHero.appendChild(el('div', { class: 'qd-action' }, [
           el('button', { class: 'btn', text: 'Begin', onclick: function () { startSkill(featured.id); } }),
           el('button', { class: 'btn quiet', text: 'Browse all', onclick: function () { calm.browse = true; render(); } })
         ]));
         v.appendChild(featHero);
       }
-      var fittedRows = fitted.slice(1, 6).map(calmSkillRow);
+      var fittedRows = fitted.slice(1, 4).map(calmSkillRow);
       if (fittedRows.length) {
         v.appendChild(calmSectionBlock('Fitted for you', fittedRows, function () { calm.browse = true; render(); }));
       }
 
-      var expRows = EXPERIENCES.slice(0, 6).map(function (exp) {
-        return listRow({
-          className: 'experience-card',
-          title: exp.name,
-          meta: exp.whatItis,
-          onclick: function () { experienceSheet(exp.id); }
-        });
-      });
-      v.appendChild(calmSectionBlock(LIBRARY_UI.title, expRows, function () {
-        calm.section = 'library'; libraryFilter = 'experiences'; calm.browse = false; render();
-      }));
-
-      var artRows = ARTICLES.slice(0, 6).map(function (article) {
-        return listRow({
-          className: 'article-card',
-          title: article.title,
-          meta: article.summary,
-          onclick: function () { articleSheet(article.id); }
-        });
-      });
-      v.appendChild(calmSectionBlock('Read', artRows, function () {
-        calm.section = 'library'; libraryFilter = 'articles'; calm.browse = false; render();
-      }));
-
-      v.appendChild(el('button', { class: 'btn quiet', text: tUi('calm', 'showEverything', { showEverything: 'Just show me everything' }), onclick: function () { calm.browse = true; render(); } }));
-      v.appendChild(el('div', { class: 'calm-more section-block' }, [
-        el('p', { class: 'section-label', text: tUi('me', 'calmMore', { calmMore: 'Also here' }) }),
-        el('div', { class: 'list-group qd-list-group' }, [
-          listRow({ className: 'habit-card', title: HABIT_UI.cardTitle, meta: HABIT_UI.cardHint, onclick: habitsOverviewSheet }),
-          listRow({ className: 'path-card', title: PATH_UI.cardTitle, meta: PATH_UI.calmHint, onclick: pathSheet }),
-          listRow({ title: LIBRARY_UI.title, meta: LIBRARY_UI.homeHint, onclick: function () { calm.section = 'library'; calm.browse = false; render(); } }),
-          listRow({ title: EXPERIENCE_PICKER_UI.cardTitle, meta: EXPERIENCE_PICKER_UI.calmHint, onclick: experiencePickerSheet }),
-          listRow({ title: SUPPORT_UI.title, meta: SUPPORT_UI.homeHint, onclick: function () { calm.section = 'supports'; calm.browse = false; render(); } }),
-          listRow({ className: 'reset-card', title: tUi('reset', 'title', RESET_UI), meta: tUi('reset', 'homeHint', RESET_UI), onclick: resetMenuSheet })
-        ])
-      ]));
     }
+    v.appendChild(everythingIndex());
     v.appendChild(el('button', { class: 'help-btn', text: t('helpNow'), onclick: openPanic }));
   }
 
@@ -4298,7 +4289,7 @@
       coverPhoto ? el('img', { class: 'bc-photo', src: coverPhoto, alt: '' }) : null,
       coverPhoto ? el('span', { class: 'bc-shade' }) : null,
       el('span', { class: 'bc-edit', text: 'Customise cover' }),
-      cov.sticker ? el('span', { class: 'bc-sticker', text: cov.sticker }) : null,
+      cov.sticker && cov.sticker !== DEFAULT.journalCover.sticker ? el('span', { class: 'bc-sticker', text: cov.sticker }) : null,
       el('span', { class: 'bc-sub', text: state.journal.length + (state.journal.length === 1 ? ' entry' : ' entries') })
     ]));
     v.appendChild(hero);
@@ -4862,7 +4853,7 @@
       var orbit = s('circle', { class: 'orbit', 'data-key': ring.key, cx: 200, cy: 200, r: ring.r });
       svg.appendChild(orbit);
       var lab = s('text', { class: 'orbit-lab', 'data-key': ring.key, x: 200, y: 200 - ring.r + 13, 'text-anchor': 'middle' });
-      lab.textContent = ring.label.toUpperCase();
+      lab.textContent = ring.label.charAt(0).toUpperCase() + ring.label.slice(1).toLowerCase();
       svg.appendChild(lab);
       attachRingRename(lab, ring.key);
       attachRingRename(orbit, ring.key);
@@ -4876,7 +4867,7 @@
       var idx = peers.indexOf(p);
       var ring = rings.filter(function (r) { return r.key === p.ring; })[0] || rings[rings.length - 1];
       var ri = rings.indexOf(ring);
-      var ang = -Math.PI / 2 + 0.4 + ri * 0.85 + (idx / Math.max(peers.length, 1)) * Math.PI * 2;
+      var ang = -Math.PI / 2 + 1 + ri * 0.85 + (idx / Math.max(peers.length, 1)) * Math.PI * 2;
       var pr = nodeRadiusFor(p, nr, maxScore);
       var node = s('g', { class: 'node' + (p.hard ? ' hard' : ''), tabindex: '0', role: 'button',
         'aria-label': p.name + ', ' + typeMeta(p.type).label + (p.hard ? ', hard right now' : '') +
@@ -5113,9 +5104,9 @@
       });
       var eventInput = el('input', { type: 'text', placeholder: CONSTELLATION_UI.eventPlaceholder, 'aria-label': CONSTELLATION_UI.eventLabel, maxlength: '80' });
       panel.appendChild(eventInput);
-      panel.appendChild(el('button', { class: 'btn ghost', text: CONSTELLATION_UI.addEvent, onclick: function () {
+      panel.appendChild(el('button', { class: 'btn ghost', text: CONSTELLATION_UI.addEvent, onclick: function (e) {
         var label = eventInput.value.trim();
-        if (!label) { eventInput.focus(); return; }
+        if (!label) { sayNeeds(e.currentTarget, eventInput, 'Write a few words about what happened first.'); return; }
         p.events = p.events || [];
         p.events.push({ id: uid(), t: Date.now(), label: label.slice(0, 80) });
         save(); closeSheet(); personSheet(id);
@@ -5142,7 +5133,7 @@
       panel.appendChild(el('button', { class: 'btn ' + (p.hard ? '' : 'ghost'), text: p.hard ? 'This is hard right now — on' : 'Mark “hard right now”',
         onclick: function () { p.hard = !p.hard; save(); closeSheet(); render(); } }));
       panel.appendChild(el('p', { class: 'p-sm', text: p.hard ? 'While this is on, SoulCap will never suggest contacting them, and won’t mention how long it’s been.' : 'Turn this on and they’re excluded from every suggestion. No nudges to reconcile, ever.' }));
-      panel.appendChild(el('button', { class: 'btn danger', text: 'Remove from Constellation', onclick: function () {
+      panel.appendChild(el('button', { class: 'btn danger', text: 'Remove from My people', onclick: function () {
         state.people = state.people.filter(function (x) { return x.id !== id; });
         state.links = state.links.filter(function (l) { return l.a !== id && l.b !== id; });
         save(); closeSheet(); render();
@@ -5159,8 +5150,8 @@
       var ringSel = el('select', { 'aria-label': 'How close' }, ringDefs().map(function (r) { return el('option', { value: r.key, text: r.label.charAt(0) + r.label.slice(1).toLowerCase() }); })); panel.appendChild(ringSel);
       panel.appendChild(el('div', { class: 'meta', text: 'When things are hard, do they help?' }));
       var sup = el('select', { 'aria-label': 'Supportive' }, [el('option', { value: '0.85', text: 'Usually helps' }), el('option', { value: '0.5', text: 'Sometimes helps' }), el('option', { value: '0.2', text: 'Not really' })]); panel.appendChild(sup);
-      panel.appendChild(el('button', { class: 'btn', text: 'Add', onclick: function () {
-        var n = name.value.trim(); if (!n) { name.focus(); return; }
+      panel.appendChild(el('button', { class: 'btn', text: 'Add', onclick: function (e) {
+        var n = name.value.trim(); if (!n) { sayNeeds(e.currentTarget, name, 'Add a name or nickname first.'); return; }
         state.people.push(normalizePerson({ id: uid(), name: n.slice(0, 24), type: typeSel.value, ring: ringSel.value, supportive: parseFloat(sup.value), drain: 1 - parseFloat(sup.value), hard: false, suggestible: true, lastContact: null, spokeAt: [], notes: '', events: [], ringHistory: [] }));
         save(); closeSheet(); render();
       } }));
@@ -5172,7 +5163,7 @@
     v.className = 'view view-qd';
     var hero = el('div', { class: 'qd-hero map-hero-head' });
     hero.appendChild(el('div', { class: 'living-field', 'aria-hidden': 'true' }));
-    hero.appendChild(el('p', { class: 'eyebrow', text: 'Constellation' }));
+    hero.appendChild(el('p', { class: 'eyebrow', text: 'My people' }));
     hero.appendChild(el('h1', { class: 'h-voice', text: 'The people around you.' }));
     v.appendChild(hero);
     if (!state.people.length) {
@@ -5196,7 +5187,7 @@
     var stage = el('div', { class: 'map-stage' });
       stage.appendChild(el('div', { class: 'living-field map-living', 'aria-hidden': 'true' }));
       var wrap = el('div', { class: 'map-wrap map-edge' });
-      wrap.appendChild(el('div', { html: '<svg id="map" viewBox="0 0 400 400" role="img" aria-label="Your constellation"></svg>' }));
+      wrap.appendChild(el('div', { html: '<svg id="map" viewBox="0 0 400 400" role="img" aria-label="The people around you"></svg>' }));
       var legend = el('div', { class: 'legend' });
       RELATIONSHIP_TYPES.forEach(function (t) { if (state.people.some(function (p) { return p.type === t.code; })) legend.appendChild(el('span', { html: '<i style="background:var(' + t.cssVar + ')"></i>' + t.label })); });
       if (state.people.some(function (p) { return p.hard; })) legend.appendChild(el('span', { html: '<i style="border:1.5px dashed var(--ink-3)"></i>Hard right now' }));
@@ -5306,8 +5297,7 @@
     if (today) hero.setAttribute('data-arrival', today);
     hero.appendChild(el('div', { class: 'living-field', 'aria-hidden': 'true' }));
     hero.appendChild(el('p', { class: 'eyebrow', text: new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) }));
-    hero.appendChild(el('h1', { class: 'h-voice', text: greeting() }));
-    hero.appendChild(el('p', { class: 'p-voice', style: 'margin-top:var(--space-3)', text: tUi('checkin', 'arrival', { arrival: 'How are you arriving right now?' }) }));
+    hero.appendChild(el('h1', { class: 'h-voice', text: tUi('checkin', 'arrival', { arrival: 'How are you arriving right now?' }) }));
     var checkin = el('div', { class: 'chips qd-checkin', role: 'group', 'aria-label': 'How you are arriving' });
     states.forEach(function (s) {
       checkin.appendChild(el('button', {
@@ -5448,11 +5438,11 @@
               return !person.hard && person.supportive >= 0.5 && person.suggestible !== false;
             });
             if (pool.length) {
-              p.appendChild(el('p', { class: 'p-sm', text: 'From your Constellation — tap to add. You can still type anyone else.' }));
-              p.appendChild(el('div', { class: 'chips', role: 'group', 'aria-label': 'People from Constellation' }, pool.map(function (person) {
+              p.appendChild(el('p', { class: 'p-sm', text: 'From My people — tap to add. You can still type anyone else.' }));
+              p.appendChild(el('div', { class: 'chips', role: 'group', 'aria-label': 'People from My people' }, pool.map(function (person) {
                 return el('button', { class: 'chip', text: person.name, onclick: function () {
                   var cur = (state.safetyPlan.contacts || '').trim();
-                  if (cur.split(/,\s*/).indexOf(person.name) !== -1) return;
+                  if (cur.split(/,\s*/).indexOf(person.name) !== -1) { toast(person.name + ' is already in your plan.'); return; }
                   state.safetyPlan.contacts = cur ? (cur + ', ' + person.name) : person.name;
                   ta.value = state.safetyPlan.contacts;
                   save(); buzz(8);
@@ -5768,9 +5758,9 @@
         p.appendChild(sectionWrap);
         var newLine = el('input', { type: 'text', placeholder: MANUAL_UI.lineLabel, 'aria-label': MANUAL_UI.lineLabel });
         p.appendChild(newLine);
-        p.appendChild(el('button', { class: 'btn ghost', text: MANUAL_UI.add, onclick: function () {
+        p.appendChild(el('button', { class: 'btn ghost', text: MANUAL_UI.add, onclick: function (e) {
           var text = newLine.value.trim().slice(0, 200);
-          if (!text) { newLine.focus(); return; }
+          if (!text) { sayNeeds(e.currentTarget, newLine, 'Write a line first.'); return; }
           state.manual.lines.push({ id: uid(), section: addSection, text: text, source: 'user', edited: false });
           save(); manualSheet();
           openPanicIfTier3(text);
@@ -6059,8 +6049,8 @@
         }
         p.appendChild(el('button', {
           class: 'btn', text: EMOTION_UI.save, type: 'button',
-          onclick: function () {
-            if (!picked.word) return;
+          onclick: function (e) {
+            if (!picked.word) { sayNeeds(e.currentTarget, null, 'Pick a feeling first, from the wheel or the list.'); return; }
             openPanicIfTier3(note.value, { closeSheet: false });
             state.emotionNotes.push({ t: Date.now(), core: picked.core, word: picked.word, note: note.value.trim().slice(0, 200), suds: typeof suds.n === 'number' ? suds.n : null });
             save(); note.value = ''; drawRecent(); haptic('tick');
@@ -6128,8 +6118,8 @@
         }
         p.appendChild(el('button', {
           class: 'btn', type: 'button', text: REFRAME_UI.save,
-          onclick: function () {
-            if (!pos.value.trim()) return;
+          onclick: function (e) {
+            if (!pos.value.trim()) { sayNeeds(e.currentTarget, pos, 'Write or pick a kinder line first.'); return; }
             openPanicIfTier3(neg.value + ' ' + pos.value, { closeSheet: false });
             state.reframes.push({ id: uid(), t: Date.now(), negative: neg.value.trim().slice(0, 240), family: draft.family, positive: pos.value.trim().slice(0, 240), voc: voc.n });
             save(); neg.value = ''; pos.value = ''; clear(suggest); drawRecent(); haptic('tick');
@@ -6244,7 +6234,7 @@
         STORIES.forEach(function (s) {
           if (state.storiesSeen.indexOf(s.id) === -1) { state.storiesSeen.push(s.id); }
           p.appendChild(el('div', { class: 'notice stack story-card' }, [
-            el('p', { class: 'meta', text: STORIES_UI.fictionLabel }),
+            el('p', { class: 'meta', text: s.label || STORIES_UI.fictionLabel }),
             el('p', { class: 'lr-title', text: s.title }),
             el('p', { class: 'p-sm', text: s.body }),
             el('p', { class: 'eyebrow', text: STORIES_UI.triedLabel }),
@@ -6546,7 +6536,7 @@
   function confirmDelete() {
     openSheet(function (p) {
       p.appendChild(el('h2', { class: 'h-sec', text: 'Delete everything?' }));
-      p.appendChild(el('p', { class: 'p', text: 'Check-ins, techniques, your Constellation, your journal, your plan. This cannot be undone, and there is no backup anywhere.' }));
+      p.appendChild(el('p', { class: 'p', text: 'Check-ins, techniques, your people, your journal, your plan. This cannot be undone, and there is no backup anywhere.' }));
       p.appendChild(el('button', { class: 'btn danger', text: 'Yes, delete it all', onclick: function () {
         try { localStorage.removeItem(KEY); localStorage.removeItem('soulcap_theme'); localStorage.removeItem('soulcap_appearance'); localStorage.removeItem('soulcap_locale'); } catch (e) {}
         state = clone(DEFAULT); closeSheet(); applyTheme(); render();
@@ -6556,108 +6546,154 @@
   }
 
   /* ── Welcome & onboarding ──────────────────────────────────────────────── */
-  function renderWelcome() {
-    var v = $('#view-welcome'); clear(v);
-    v.className = 'view view-qd';
-    v.appendChild(el('div', { class: 'cap-poster cap-poster--page' }, [
-      el('img', { class: 'cap-poster__art', src: 'assets/welcome.webp', alt: '', width: '900', height: '1440' }),
-      el('div', { class: 'cap-poster__copy' }, [
-        el('h1', { class: 'cap-poster__line', text: tUi('welcome', 'title', { title: 'A quiet place to steady yourself.' }) }),
-        el('p', { class: 'cap-poster__sub', text: tUi('welcome', 'subtitle', { subtitle: 'Techniques that work in a few minutes. A private journal. A map of the people around you. Everything stays on your phone.' }) }),
-        el('p', { class: 'cap-poster__sub', text: tUi('welcome', 'tagline', { tagline: 'Not therapy. Not a crisis service. Just something that helps.' }) }),
-        el('button', { class: 'cap-poster__go', text: tUi('welcome', 'begin', { begin: 'Begin' }), onclick: function () { state.welcomed = true; save(); render(); } }),
-        el('button', { class: 'cap-poster__alt help-btn', text: t('helpNow'), onclick: openPanic })
-      ])
-    ]));
-  }
-  var obStep = 0;
-  function renderOnboarding() {
-    var v = $('#view-onboarding'); clear(v);
-    v.className = 'view view-qd';
-    v.setAttribute('data-step', String(obStep));
-    v.appendChild(el('div', { class: 'living-field', 'aria-hidden': 'true' }));
-    var totalSteps = 5;
-    var pct = Math.round(((obStep + 1) / totalSteps) * 100);
-    v.appendChild(el('div', { class: 'qd-top' }, [
-      el('div', {
-        class: 'qd-hairline',
-        role: 'progressbar',
-        'aria-valuemin': '1',
-        'aria-valuemax': String(totalSteps),
-        'aria-valuenow': String(obStep + 1),
-        'aria-label': 'Onboarding step ' + (obStep + 1) + ' of ' + totalSteps
-      }, [
-        el('div', { class: 'qd-hairline-fill', style: 'width:' + pct + '%' })
-      ]),
-      el('button', { class: 'help-btn onboard-help', text: t('helpNow'), onclick: openPanic })
-    ]));
-    var head = el('div', { class: 'qd-head' });
-    var thumb = el('div', { class: 'qd-thumb' });
-    if (obStep === 0) {
-      head.appendChild(el('h1', { class: 'qd-prompt', text: 'Before you start' }));
-      head.appendChild(el('p', { class: 'qd-lede', text: 'SoulCap is for adults 18 and over. It offers self-help tools and isn’t therapy, a diagnosis or a crisis service.' }));
-      if (state.ageOk === false) {
-        var underWrap = el('div', { class: 'qd-note stack', id: 'under18Help' });
-        head.appendChild(underWrap);
-        renderPanicHelp(underWrap, {
-          under18: true,
-          onBack: function () { state.ageOk = null; save(); render(); }
-        });
+  /* One lantern carries welcome and the only question; it stays lit between them. */
+  var intro = null;
+  function lanternOptions(extra) {
+    var pace = Math.max(1, Math.min(1.4, paceMult()));
+    var o = {
+      inhale: 4 * pace, exhale: 5.5 * pace,
+      still: function () {
+        return document.documentElement.getAttribute('data-motion') === 'still' ||
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      },
+      dark: function () {
+        var th = document.documentElement.getAttribute('data-theme');
+        if (th) return th === 'dark' || th === 'night' || th === 'amoled';
+        return window.matchMedia('(prefers-color-scheme: dark)').matches;
       }
-      thumb.appendChild(el('button', { class: 'opt qd-row', html: 'I’m 18 or over', onclick: function () { state.ageOk = true; save(); obStep = 1; render(); } }));
-      thumb.appendChild(el('button', { class: 'opt qd-row', html: 'I’m under 18', onclick: function () { state.ageOk = false; save(); render(); } }));
-    } else if (obStep === 1) {
-      head.appendChild(el('h1', { class: 'qd-prompt', text: tUi('onboarding', 'nameTitle', { nameTitle: 'What should we call you?' }) }));
-      head.appendChild(el('p', { class: 'qd-lede', text: tUi('onboarding', 'nameBody', { nameBody: 'So this feels like yours. Skip it if you’d rather not.' }) }));
-      var name = el('input', { type: 'text', placeholder: tUi('onboarding', 'namePlaceholder', { namePlaceholder: 'Your name or a nickname' }), 'aria-label': 'Name', value: state.profile.name });
-      thumb.appendChild(name);
-      thumb.appendChild(el('button', { class: 'btn', text: tUi('onboarding', 'continue', { continue: 'Continue' }), onclick: function () { state.profile.name = name.value.trim().slice(0, 40); save(); obStep = 2; render(); } }));
-      thumb.appendChild(el('button', { class: 'btn quiet', text: t('common.skip', 'Skip'), onclick: function () { obStep = 2; render(); } }));
-    } else if (obStep === 2) {
-      head.appendChild(el('h1', { class: 'qd-prompt', text: tUi('onboarding', 'consentTitle', { consentTitle: 'What this is, plainly.' }) }));
-      head.appendChild(el('div', { class: 'notice qd-consent', html: '<b>SoulCap is not therapy</b>, not a doctor, and not a crisis service. It teaches techniques and helps you notice patterns.<ul style="margin:9px 0 0;padding-left:17px"><li>Everything stays on your phone. No account, no server.</li><li>We never sell your data or train on it.</li><li>You can export or delete all of it, any time.</li><li>If you ever feel unsafe, please reach out to someone you trust or your local emergency services.</li></ul>' }));
-      thumb.appendChild(el('button', { class: 'btn', text: tUi('onboarding', 'understand', { understand: 'I understand' }), onclick: function () { state.consent = true; save(); obStep = 3; render(); } }));
-    } else if (obStep === 3) {
-      head.appendChild(el('h1', { class: 'qd-prompt', text: tUi('onboarding', 'motionTitle', { motionTitle: 'How much movement feels right?' }) }));
-      head.appendChild(el('p', { class: 'qd-lede', text: tUi('onboarding', 'motionBody', { motionBody: 'You can change this anytime in Settings. If your device asks for less motion, SoulCap stays Still.' }) }));
-      MOTION_OPTIONS.forEach(function (o) {
-        var hint = o.k === 'vivid' ? tUi('onboarding', 'motionVividHint', { motionVividHint: 'Full signature moments and depth.' })
-          : o.k === 'still' ? tUi('onboarding', 'motionStillHint', { motionStillHint: 'Opacity only. Quietest.' })
-          : tUi('onboarding', 'motionBalancedHint', { motionBalancedHint: 'Gentle transitions. Default.' });
-        thumb.appendChild(el('button', {
-          class: 'opt qd-row',
-          'aria-pressed': state.appearance.motion === o.k ? 'true' : 'false',
-          html: presentationChipLabel(o.k, o.l) + '<span class="os">' + hint + '</span>',
-          onclick: function () {
-            state.appearance.motion = o.k;
-            save();
-            applyTheme();
-            obStep = 4;
-            render();
-          }
-        }));
-      });
-      thumb.appendChild(el('button', { class: 'btn quiet', text: t('common.skip', 'Skip'), onclick: function () { obStep = 4; render(); } }));
-    } else {
-      head.appendChild(el('h1', { class: 'qd-prompt', text: tUi('onboarding', 'concernsTitle', { concernsTitle: 'What’s been hard lately?' }) }));
-      head.appendChild(el('p', { class: 'qd-lede', text: tUi('onboarding', 'concernsBody', { concernsBody: 'Pick any, or none. You can change this whenever — skipping doesn’t break anything.' }) }));
-      thumb.appendChild(el('div', { class: 'chips qd-chips' }, CONCERNS.map(function (c) {
-        return el('button', { class: 'chip', 'aria-pressed': state.concerns.indexOf(c) !== -1 ? 'true' : 'false', text: concernLabel(c), onclick: function () { var i = state.concerns.indexOf(c); if (i === -1) state.concerns.push(c); else state.concerns.splice(i, 1); save(); render(); } });
-      })));
-      thumb.appendChild(el('button', { class: 'btn', text: tUi('onboarding', 'start', { start: 'Start' }), onclick: finishOnboarding }));
-      thumb.appendChild(el('button', { class: 'btn quiet', text: tUi('onboarding', 'skipIn', { skipIn: 'Skip — just let me in' }), onclick: finishOnboarding }));
+    };
+    Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; });
+    return o;
+  }
+  function endIntro() { if (intro) { intro.destroy(); intro = null; } }
+  function introWords(kids) {
+    var old = intro.land.querySelector('.lh-words'); if (old) old.parentNode.removeChild(old);
+    intro.land.appendChild(el('div', { class: 'lh-words' }, kids));
+  }
+  function leaveWelcome() { state.welcomed = true; save(); render(); }
+  function renderWelcome() {
+    var v = $('#view-welcome');
+    if (intro && v.contains(intro.root)) return;
+    endIntro(); clear(v);
+    v.className = 'view lh-view';
+    intro = window.LanternHome.mount(v, lanternOptions({ inhale: 4, onFull: function () {
+      intro.keepLit();
+      setTimeout(function () { if (!state.welcomed) leaveWelcome(); }, 700);
+    } }));
+    introWords([
+      el('h1', { class: 'lh-name', text: 'SoulCap' }),
+      el('button', { class: 'lh-quiet', text: tUi('welcome', 'skipBreath', { skipBreath: 'Go straight in' }), onclick: leaveWelcome }),
+      el('button', { class: 'lh-help help-btn', text: t('helpNow'), onclick: openPanic })
+    ]);
+  }
+  function renderOnboarding() {
+    var v = $('#view-onboarding');
+    if (state.ageOk === false) {
+      endIntro(); clear(v);
+      v.className = 'view';
+      var under = el('div', { class: 'stack', id: 'under18Help' });
+      v.appendChild(under);
+      renderPanicHelp(under, { under18: true, onBack: function () { state.ageOk = null; save(); render(); } });
+      return;
     }
-    v.appendChild(head);
-    v.appendChild(thumb);
+    if (intro && v.contains(intro.root)) return;
+    clear(v);
+    v.className = 'view lh-view';
+    if (!intro) intro = window.LanternHome.mount(v, lanternOptions());
+    else v.appendChild(intro.root);
+    intro.keepLit();
+    introWords([
+      el('h1', { class: 'lh-ask', text: tUi('onboarding', 'askTitle', { askTitle: 'Are you 18 or over?' }) }),
+      el('p', { class: 'lh-plain', text: tUi('onboarding', 'askBody', { askBody: 'SoulCap is self-help for adults. It isn’t therapy, a diagnosis or a crisis service.' }) }),
+      el('p', { class: 'lh-plain', text: tUi('onboarding', 'askPrivate', { askPrivate: 'What you write stays on this phone. No account. We never sell it or train on it, and you can export or delete it any time.' }) }),
+      el('button', { class: 'btn lh-go', text: tUi('onboarding', 'askYes', { askYes: 'I’m 18 or over, and I understand' }), onclick: function () {
+        state.ageOk = true; state.consent = true; finishOnboarding();
+      } }),
+      el('button', { class: 'lh-quiet', text: tUi('onboarding', 'askNo', { askNo: 'I’m under 18' }), onclick: function () { state.ageOk = false; save(); render(); } }),
+      el('button', { class: 'lh-help help-btn', text: t('helpNow'), onclick: openPanic })
+    ]);
+  }
+
+  /* ── Home: the lantern, three words and help ───────────────────────────── */
+  var homeScene = null;
+  function renderHome() {
+    var v = $('#view-home');
+    if (!homeScene) {
+      v.className = 'view lh-view';
+      homeScene = window.LanternHome.mount(v, lanternOptions());
+      homeScene.land.appendChild($('#tabs'));
+      homeScene.land.appendChild(el('button', { class: 'lh-help help-btn', text: t('helpNow'), onclick: openPanic }));
+    }
+    $('.lh-help', v).textContent = t('helpNow');
+    homeScene.set(lanternOptions());
+    homeScene.resume();
+  }
+  function concernsSheet() {
+    pushOrReplaceView({
+      id: 'concerns',
+      title: tUi('onboarding', 'concernsTitle', { concernsTitle: 'What’s been hard lately?' }),
+      build: function (p) {
+        p.appendChild(el('p', { class: 'p-sm', text: tUi('onboarding', 'concernsBody', { concernsBody: 'Pick any, or none. You can change this whenever — skipping doesn’t break anything.' }) }));
+        p.appendChild(el('div', { class: 'chips' }, CONCERNS.map(function (c) {
+          return el('button', { class: 'chip', 'aria-pressed': state.concerns.indexOf(c) !== -1 ? 'true' : 'false', text: concernLabel(c), onclick: function () {
+            var i = state.concerns.indexOf(c);
+            if (i === -1) state.concerns.push(c); else state.concerns.splice(i, 1);
+            this.setAttribute('aria-pressed', i === -1 ? 'true' : 'false'); save();
+          } });
+        })));
+        p.appendChild(el('button', { class: 'btn', text: t('common.done', 'Done'), onclick: function () { closeSubview(); render(); } }));
+      }
+    });
+  }
+  /* Everything the app can do, one tap from Calm. */
+  function everythingIndex() {
+    var groups = [
+      ['Right now', [
+        [t('tabs.now'), function () { selectTab('now'); }],
+        [PATH_UI.cardTitle, pathSheet],
+        [EXPERIENCE_PICKER_UI.cardTitle, experiencePickerSheet],
+        [tUi('reset', 'title', RESET_UI), resetMenuSheet],
+        ['Every technique', function () { calm.browse = true; render(); window.scrollTo(0, 0); }]
+      ]],
+      ['Understand', [
+        [EMOTION_UI.cardTitle, emotionSheet], [REFRAME_UI.cardTitle, reframeSheet],
+        [TRIANGLE_UI.cardTitle, distortionsSheet], [WOT_UI.cardTitle, wotSheet], [ZONES_UI.cardTitle, zonesSheet],
+        [LIBRARY_UI.title, function () { calm.section = 'library'; calm.browse = false; render(); window.scrollTo(0, 0); }],
+        [STORIES_UI.cardTitle, storiesSheet], [SCREENER_UI.cardTitle, screenerPickSheet]
+      ]],
+      ['Look after', [
+        [tUi('me', 'myPlan', { myPlan: 'My plan' }), safetyPlanSheet], [HABIT_UI.cardTitle, habitsOverviewSheet],
+        [SUPPORT_UI.title, function () { calm.section = 'supports'; calm.browse = false; render(); window.scrollTo(0, 0); }],
+        [PRINCIPLES_UI.title, principlesSheet], [MANUAL_UI.title, manualSheet], [SELF_CONCEPT_UI.cardTitle, selfConceptSheet]
+      ]],
+      ['Look back', [
+        ['Weekly', weeklyOverviewSheet], ['Patterns', patternsOverviewSheet], [TIMELINE_UI.title, timelineSheet],
+        [tUi('me', 'knowsHeading', { knowsHeading: 'What SoulCap knows' }), knowsSheet]
+      ]],
+      ['You', [
+        [t('tabs.me'), function () { selectTab('me'); }],
+        [tUi('me', 'profile', { profile: 'Profile' }), profileSheet], [tUi('me', 'yourStory', { yourStory: 'Your story' }), historySheet],
+        [tUi('onboarding', 'concernsTitle', { concernsTitle: 'What’s been hard lately?' }), concernsSheet], [DRIP_UI.cardTitle, dripSheet],
+        [tUi('common', 'settings', { settings: 'Settings' }), settingsSheet]
+      ]]
+    ];
+    return el('div', { class: 'every calm-more' }, groups.map(function (g) {
+      return el('section', { class: 'every-group', 'aria-label': g[0] }, [
+        el('h2', { class: 'every-title', text: g[0] }),
+        el('div', { class: 'every-words' }, g[1].map(function (w) {
+          return el('button', { class: 'every-word', type: 'button', text: w[0], onclick: function () { w[1](); } });
+        }))
+      ]);
+    }));
   }
   function finishOnboarding() {
     if (!state.notices) state.notices = clone(DEFAULT.notices);
     state.notices.seenVersion = APP_VERSION;
-    state.onboarded = true; save(); render();
+    state.onboarded = true; tab = 'home'; save(); render();
   }
 
   /* ── Router ────────────────────────────────────────────────────────────── */
-  var tab = 'now';
+  var tab = 'home';
   function loadRouteModule(name) {
     window.SoulCapRoutes = window.SoulCapRoutes || {};
     if (window.SoulCapRoutes[name] && window.SoulCapRoutes[name].ensure) {
@@ -6683,10 +6719,8 @@
     if (t === 'calm') prep = loadRouteModule('calm');
     if (t === 'me') prep = loadRouteModule('me');
     prep.catch(function () { /* degrade: catalogs may already be warm from boot */ }).then(function () {
-      withViewTransition(function () {
-        render();
-        window.scrollTo(0, 0);
-      });
+      /* A CSS fade only (.view.on): a page transition can swallow a press on help or the lantern. */
+      render(); window.scrollTo(0, 0);
     });
   }
   // Re-render in place without jumping to the top — for toggles/pickers inside a
@@ -6700,7 +6734,7 @@
       window.scrollTo(0, y);
     });
   }
-  var VIEWS = ['welcome', 'onboarding', 'now', 'calm', 'journal', 'map', 'me'];
+  var VIEWS = ['welcome', 'onboarding', 'home', 'now', 'calm', 'journal', 'map', 'me'];
   function render() {
     if (lockNeedsUnlock && !lockDataKey) {
       showAppLock();
@@ -6713,19 +6747,23 @@
     applyTheme();
     stopMap(); // cancel any running orbit rAF; drawMap restarts it if we're on the map
     VIEWS.forEach(function (v) { $('#view-' + v).classList.remove('on'); });
+    document.documentElement.setAttribute('data-screen', !state.welcomed ? 'welcome' : !state.onboarded ? 'onboarding' : tab);
+    if (homeScene && (tab !== 'home' || !state.onboarded)) homeScene.pause();
     if (!state.welcomed) { $('#tabs').style.display = 'none'; $('#helpFab').classList.remove('on'); renderWelcome(); $('#view-welcome').classList.add('on'); return; }
     if (!state.onboarded) { $('#tabs').style.display = 'none'; $('#helpFab').classList.remove('on'); renderOnboarding(); $('#view-onboarding').classList.add('on'); return; }
     $('#tabs').style.display = 'flex';
-    // Every main tab already has a header Help button — keep FAB off so it
-    // never paints over rails/opts (Calm especially) or empties a column.
+    // Help sits in the bar above every page and under the lantern at home, so the
+    // floating button stays off: it would paint over content.
     $('#helpFab').classList.remove('on');
+    endIntro();
+    if (tab === 'home') renderHome();
     if (tab === 'now') renderNow();
     if (tab === 'calm') renderCalm();
     if (tab === 'journal') renderJournal();
     if (tab === 'map') renderMap();
     if (tab === 'me') renderMe();
     $('#view-' + tab).classList.add('on');
-    Array.prototype.forEach.call($('#tabs').children, function (b) { b.setAttribute('aria-selected', b.dataset.tab === tab ? 'true' : 'false'); });
+    Array.prototype.forEach.call($('#tabs').children, function (b) { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (tab === 'map' && state.people.length) drawMap();
     bindHeroParallax();
   }
@@ -6815,6 +6853,30 @@
     try { return decodeURIComponent(match[1].replace(/\+/g, ' ')); }
     catch (e) { return ''; }
   }
+  /* Material a therapist has approved joins the library; everything else in data-review.js stays hidden. */
+  /* Where an item comes from: named links someone can open and check, or a plain "we found none". */
+  function sourceList(p, item, plain) {
+    var links = item.sources || (window.SoulReview ? window.SoulReview.links(item.id) : null);
+    if (!links) { (plain || []).forEach(function (text) { p.appendChild(el('p', { class: 'p-sm', text: text })); }); return; }
+    if (!links.length) { p.appendChild(el('p', { class: 'p-sm', text: 'We found no solid study of this one on its own. People use it because it can feel comforting.' })); return; }
+    links.forEach(function (link) {
+      p.appendChild(el('a', { class: 'source-link', href: link.url, target: '_blank', rel: 'noopener noreferrer', text: link.title }));
+    });
+    p.appendChild(el('p', { class: 'p-sm', text: 'These open in your browser and need the internet.' }));
+  }
+  function addReviewed() {
+    if (!window.SoulReview) return;
+    var ok = window.SoulReview.approved();
+    function add(list, items) {
+      items.forEach(function (item) {
+        if (!list.some(function (x) { return x.id === item.id; })) list.push(item);
+      });
+    }
+    add(SKILLS, ok.exercises); add(ARTICLES, ok.articles);
+    add(STORIES, ok.cases.map(function (c) {
+      return { id: c.id, feeling: c.feeling, title: c.title, body: c.body, tried: c.tried + ' ' + c.after, label: c.label };
+    }));
+  }
   function markAppReady() {
     try {
       window.__APP_READY__ = true;
@@ -6827,7 +6889,7 @@
     try {
       if (location.search.indexOf('demo=1') !== -1) seedDemo();
       requestedTab = queryValue('tab');
-      if (['now', 'calm', 'journal', 'map', 'me'].indexOf(requestedTab) !== -1) tab = requestedTab;
+      if (['home', 'now', 'calm', 'journal', 'map', 'me'].indexOf(requestedTab) !== -1) tab = requestedTab;
 
       wireAppLockUi();
       $('#panicExit').addEventListener('click', closePanic);
@@ -6867,6 +6929,8 @@
         var pEl = $('#jePrompt'); pEl.textContent = pr; pEl.classList.add('on'); $('#jeBody').focus();
       });
 
+      $('#goHome').addEventListener('click', function () { haptic('tick'); selectTab('home'); });
+      $('#barHelp').addEventListener('click', function () { haptic('done'); openPanic(); });
       Array.prototype.forEach.call($('#tabs').children, function (b) { b.addEventListener('click', function () { haptic('tick'); selectTab(b.dataset.tab); }); });
 
       document.addEventListener('keydown', function (e) {
@@ -6894,6 +6958,7 @@
          * Splash may still be visible — that is intentional (C-20 / finish-matrix). */
         markAppReady();
         try {
+          addReviewed();
           render();
           if (window.__soulcap && EXPERIENCES && EXPERIENCES.map) {
             window.__soulcap.experienceIds = EXPERIENCES.map(function (item) { return item.id; });
@@ -6926,6 +6991,7 @@
         }, catalogBudgetMs);
         soulEnsureCatalogs(catalogNames).then(function () {
           clearTimeout(catalogTimer);
+          if (finished) addReviewed(); // a slow load replaced the lists after boot
           finishBootOnce();
         }).catch(function (err) {
           clearTimeout(catalogTimer);
@@ -6947,24 +7013,8 @@
         try {
           sessionStorage.setItem('soulcap_splash_seen', '1');
         } catch (ssErr) {}
-        var splashReduced = false;
-        try {
-          splashReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        } catch (rmErr) {}
-        if (splashReduced) {
-          splash.classList.add('gone');
-          return;
-        }
-        function hide() { splash.classList.add('gone'); }
-        if (document.startViewTransition) {
-          try {
-            var svt = document.startViewTransition(hide);
-            if (svt && svt.finished && svt.finished.catch) svt.finished.catch(function () {});
-            return;
-          } catch (e) {}
-        }
-        splash.classList.add('splash-exit');
-        setTimeout(hide, 480);
+        /* A plain CSS fade, never a page transition: that would swallow the first press on the lantern. */
+        splash.classList.add('gone');
       }
       var skipSplashWait = false;
       try {
@@ -6982,7 +7032,7 @@
           sessionStorage.setItem('soulcap_splash_seen', '1');
         } catch (ssSetErr) {}
       } else {
-        splashTimeout = setTimeout(dismissSplash, state.onboarded ? 1600 : 2600);
+        splashTimeout = setTimeout(dismissSplash, 350);
       }
       if (splash) {
         splash.addEventListener('click', dismissSplash);

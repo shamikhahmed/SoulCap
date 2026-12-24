@@ -19,7 +19,7 @@ async function dismissSplash(page: Page) {
 }
 
 async function seedDemo(page: Page) {
-  await page.goto('/?demo=1', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?demo=1&tab=now', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(
     () =>
       !!(window as any).__soulcap &&
@@ -35,12 +35,9 @@ async function seedDemo(page: Page) {
 async function freshThrough(page: Page) {
   await page.goto('/');
   await dismissSplash(page);
-  await page.getByRole('button', { name: 'Begin' }).click();
+  await page.getByRole('button', { name: 'Go straight in' }).click();
   await page.getByRole('button', { name: /I.?m 18 or over/i }).click();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click(); // name step
-  await page.getByRole('button', { name: 'I understand' }).click();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click(); // motion preset
-  await page.getByRole('button', { name: /Skip — just let me in/ }).click();
+  await expect(page.locator('#view-home.on')).toBeVisible();
 }
 
 /** Start a specific technique by id (test hook), waiting for the runner. */
@@ -98,10 +95,10 @@ test.describe('Smoke', () => {
     expect(errors).toEqual([]);
   });
 
-  test('all five tabs render content', async ({ page }) => {
+  test('home and all five sections render content', async ({ page }) => {
     await seedDemo(page);
     for (const [tab, heading] of [
-      ['now', /Good |It’s late/],
+      ['now', /How are you arriving/],
       ['calm', /What do you need/],
       ['journal', /My Journal|Contents/],
       ['map', /The people around you/],
@@ -119,7 +116,7 @@ test.describe('Smoke', () => {
     await page.waitForFunction(() => Boolean((window as any).__soulcap));
     await dismissSplash(page);
     await expect(page.locator('#app')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Begin' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Go straight in' })).toBeVisible();
   });
 });
 
@@ -498,7 +495,7 @@ test.describe('v1.9.2 articles and wind-down', () => {
       localStorage.setItem('soulcap_v1', JSON.stringify(s));
     });
     // Reload without demo=1 so seedDemo does not wipe windDownHour.
-    await page.goto('/');
+    await page.goto('/?tab=now');
     await page.waitForFunction(() => Boolean((window as any).__soulcap));
     await dismissSplash(page);
     await expect(page.locator('.wind-down-card')).toContainText('Wind-down window');
@@ -766,13 +763,13 @@ test.describe('v2.0 IA restructure', () => {
     await expect(page.locator('#view-now .now-primary .now-suggest')).toBeVisible();
     await expect(page.locator('#view-now .now-more .progress-glance')).toBeVisible();
     await expect(page.locator('#view-now .explore-toggle')).toBeVisible();
-    await expect(page.locator('#view-now .help-btn')).toBeVisible();
+    await expect(page.locator('#barHelp')).toBeVisible();
     await page.locator('#view-now .explore-toggle').click();
     await expect(page.locator('#view-now .now-quiet')).toBeVisible();
     await expect(page.locator('#view-now')).not.toContainText('Your week');
   });
 
-  test('Now first viewport keeps greeting, check-in, suggest, Explore, Help (SOUL-P1-04)', async ({ page }) => {
+  test('Check-in first viewport keeps question, check-in, suggest, Explore, Help (SOUL-P1-04)', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await seedDemo(page);
     await page.evaluate(() => {
@@ -791,7 +788,7 @@ test.describe('v2.0 IA restructure', () => {
     await expect(view.locator('.qd-checkin')).toBeVisible();
     await expect(view.locator('.now-suggest .btn', { hasText: 'Begin' })).toBeVisible();
     await expect(view.locator('.explore-toggle')).toBeVisible();
-    await expect(view.locator('.help-btn')).toBeVisible();
+    await expect(page.locator('#barHelp')).toBeVisible();
 
     async function fullyInFirstFold(sel: string) {
       return page.locator(sel).evaluate((el) => {
@@ -803,22 +800,22 @@ test.describe('v2.0 IA restructure', () => {
     expect(await fullyInFirstFold('#view-now .qd-checkin')).toBe(true);
     expect(await fullyInFirstFold('#view-now .now-suggest')).toBe(true);
     expect(await fullyInFirstFold('#view-now .explore-toggle')).toBe(true);
-    expect(await fullyInFirstFold('#view-now .help-btn')).toBe(true);
+    expect(await fullyInFirstFold('#barHelp')).toBe(true);
     // Path / this week live under More (may be below the fold)
     await expect(view.locator('.now-more .path-card')).toBeVisible();
     await expect(view.locator('.now-more .progress-glance')).toBeVisible();
   });
 
-  test('Calm keeps guided first with Also here tools', async ({ page }) => {
+  test('Calm keeps guided first, then an index of everything', async ({ page }) => {
     await seedDemo(page);
     await page.evaluate(() => (document.querySelector('#tabs button[data-tab="calm"]') as HTMLElement).click());
     const calm = page.locator('#view-calm');
     await expect(calm.locator('.opt').first()).toBeVisible();
-    await expect(calm.locator('.calm-more')).toContainText('Also here');
+    await expect(calm.locator('.calm-more')).toBeVisible();
     await expect(calm.getByRole('button', { name: /Understand what/i })).toBeVisible();
     await expect(calm.getByRole('button', { name: /Notice what’s happening/ })).toBeVisible();
     await expect(calm.getByRole('button', { name: /Small daily supports/i })).toBeVisible();
-    await expect(calm.locator('.path-card')).toContainText('A short path');
+    await expect(calm.getByRole('button', { name: /short path/i })).toBeVisible();
   });
 
   test('About sheet opens from Settings; What’s new dismisses once', async ({ page }) => {
@@ -1534,6 +1531,7 @@ test.describe('Suggestion engine', () => {
 
   test('cold start never claims personal history it does not have', async ({ page }) => {
     await freshThrough(page);
+    await clickTab(page, 'now');
 
     // Context the app genuinely has (time of day) is fair game. Claims about the
     // user — past sessions, stated feelings, things that "helped before" — are not,
@@ -1618,7 +1616,7 @@ test.describe('Constellation', () => {
     await page.locator('#sheetPanel').getByRole('button', { name: 'Done' }).click();
     const labels = await page.evaluate(() =>
       Array.from(document.querySelectorAll('#map .orbit-lab')).map((t) => t.textContent));
-    expect(labels.join(' ')).toContain('INNER CIRCLE');
+    expect(labels.join(' ')).toContain('Inner circle');
   });
 
   test('pinch helpers remapping outer people when rings shrink', async ({ page }) => {
@@ -1658,7 +1656,7 @@ test.describe('Constellation', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     const labels = await page.evaluate(() =>
       Array.from(document.querySelectorAll('#map .orbit-lab')).map((t) => t.textContent));
-    expect(labels.join(' ')).toContain('CORE');
+    expect(labels.join(' ')).toContain('Core');
   });
 
   test('contact frequency changes node size without importance language', async ({ page }) => {
@@ -1686,7 +1684,7 @@ test.describe('Constellation', () => {
     await seedDemo(page);
     await page.evaluate(() => (document.querySelector('#tabs button[data-tab="me"]') as HTMLElement).click());
     await page.getByRole('button', { name: /My plan/ }).click();
-    await expect(page.getByText(/From your Constellation/)).toBeVisible();
+    await expect(page.getByText(/From My people/)).toBeVisible();
     const name = await page.evaluate(() => {
       const p = (window as any).__soulcap.getState().people.find((x: any) => !x.hard && x.supportive >= 0.5);
       return p && p.name;
@@ -1727,21 +1725,22 @@ test.describe('History & adaptation', () => {
 });
 
 test.describe('Accessibility', () => {
-  test('compact labels preserve the iPhone visual hierarchy', async ({ page }) => {
+  test('the three words are large, and small labels stay smaller than body text', async ({ page }) => {
     await seedDemo(page);
-    const sizes = await page.evaluate(() => ({
-      width: window.innerWidth,
-      tab: parseFloat(getComputedStyle(document.querySelector('#tabs button span')!).fontSize),
-      eyebrow: parseFloat(getComputedStyle(document.querySelector('.view.on .eyebrow')!).fontSize),
-      tabTarget: document.querySelector('#tabs button')!.getBoundingClientRect().height,
-    }));
-    expect(sizes.tab).toBeGreaterThanOrEqual(11);
-    // Phone bottom tabs stay caption-sized; ≥900px sidebar uses readable 15px labels (SOUL-P1-01).
-    if (sizes.width >= 900) expect(sizes.tab).toBeLessThanOrEqual(16);
-    else expect(sizes.tab).toBeLessThanOrEqual(12);
-    // Sentence-case section labels sit at 15px: smaller than body text, never shouting capitals.
-    expect(sizes.eyebrow).toBeLessThanOrEqual(15);
-    expect(sizes.tabTarget).toBeGreaterThanOrEqual(48);
+    const eyebrow = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.querySelector('.view.on .eyebrow')!).fontSize));
+    expect(eyebrow).toBeLessThanOrEqual(15);
+    await page.locator('#goHome').click();
+    const words = await page.locator('#tabs button:visible').evaluateAll((all) => all.map((b) => ({
+      text: b.textContent!.trim(),
+      size: parseFloat(getComputedStyle(b.querySelector('span')!).fontSize),
+      height: b.getBoundingClientRect().height,
+    })));
+    expect(words.map((w) => w.text)).toEqual(['Journal', 'My people', 'Calm']);
+    for (const w of words) {
+      expect(w.size).toBeGreaterThanOrEqual(18);
+      expect(w.height).toBeGreaterThanOrEqual(48);
+    }
   });
 
   test('touch targets meet the 48px minimum', async ({ page }) => {
@@ -1761,7 +1760,7 @@ test.describe('Accessibility', () => {
     await page.evaluate(() => (document.querySelector('#tabs button[data-tab="me"]') as HTMLElement).click());
     small = await page.evaluate(() => {
       const out: string[] = [];
-      document.querySelectorAll('.view.on button, #tabs button').forEach((b) => {
+      document.querySelectorAll('.view.on button, #lampbar button').forEach((b) => {
         const r = b.getBoundingClientRect();
         if (r.height > 0 && r.height < 47.5) out.push((b.textContent || '').trim().slice(0, 30));
       });
@@ -1847,17 +1846,15 @@ test.describe('Accessibility', () => {
           return a > 0.05;
         }
         const count = getComputedStyle(document.getElementById('pacerCount')!);
-        // Layered backgrounds often report transparent — use --ground token via body.
-        const ground = getComputedStyle(document.body).backgroundColor;
+        // The number sits on the lamp-coloured lantern, not on the page.
+        const ground = getComputedStyle(document.getElementById('pacer')!).backgroundColor;
         return {
           contrast: ratio(count.color, ground),
-          orbOk: orbOpaque('#pacer'),
-          ringOpacity: parseFloat(getComputedStyle(document.getElementById('pacerRing')!).opacity)
+          orbOk: orbOpaque('#pacer')
         };
       });
       expect(panic.contrast, `${theme} panic countdown`).toBeGreaterThanOrEqual(7);
       expect(panic.orbOk, `${theme} panic orb body`).toBe(true);
-      expect(panic.ringOpacity, `${theme} panic ring`).toBeGreaterThanOrEqual(0.4);
       await page.locator('#panicExit').click();
 
       await page.evaluate(() => (window as any).__soulcap.startSkill('box-breathing'));
@@ -1890,17 +1887,14 @@ test.describe('Accessibility', () => {
           return a > 0.05;
         }
         const count = getComputedStyle(document.getElementById('runOrbCount')!);
-        const ground = getComputedStyle(document.body).backgroundColor;
-        const ring = document.getElementById('runOrbRing');
+        const ground = getComputedStyle(document.getElementById('runOrb')!).backgroundColor;
         return {
           contrast: ratio(count.color, ground),
-          orbOk: orbOpaque('#runOrb'),
-          ringOpacity: ring ? parseFloat(getComputedStyle(ring).opacity) : 0
+          orbOk: orbOpaque('#runOrb')
         };
       });
       expect(runner.contrast, `${theme} runner countdown`).toBeGreaterThanOrEqual(7);
       expect(runner.orbOk, `${theme} runner orb body`).toBe(true);
-      expect(runner.ringOpacity, `${theme} runner ring`).toBeGreaterThanOrEqual(0.4);
       await page.locator('#runner').getByRole('button', { name: 'End' }).click();
       await expect(page.locator('#runner.on')).toHaveCount(0);
     }
@@ -1911,6 +1905,8 @@ test.describe('Accessibility', () => {
     test.setTimeout(60000);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await seedDemo(page);
+    // Read settled colours, not a fade between two themes.
+    await page.addStyleTag({ content: '*{transition:none!important}' });
     const themes = ['light', 'dark', 'night', 'amoled', 'ocean', 'forest'];
     const report = await page.evaluate((themes) => {
       function parseColor(c: string) {
@@ -1953,11 +1949,13 @@ test.describe('Accessibility', () => {
         probe.remove();
         document.getElementById('panic')!.classList.add('on');
         const count = parseColor(getComputedStyle(document.getElementById('pacerCount')!).color)!;
+        const lamp = parseColor(getComputedStyle(document.getElementById('pacer')!).backgroundColor)!;
         document.getElementById('panic')!.classList.remove('on');
         const help = document.querySelector('.help-btn') as HTMLElement;
         const hs = getComputedStyle(help);
         const helpFg = parseColor(hs.color)!;
-        const helpBg = parseColor(hs.backgroundColor)!;
+        // The button is plain text on the bar, so measure it against the bar.
+        const helpBg = parseColor(getComputedStyle(document.getElementById('lampbar')!).backgroundColor)!;
         return {
           theme: t,
           ink: +ratio(ink, ground).toFixed(2),
@@ -1965,7 +1963,7 @@ test.describe('Accessibility', () => {
           ink3: +ratio(ink3, ground).toFixed(2),
           crisis: +ratio(crisis, ground).toFixed(2),
           inkSafe: +ratio(inkSafe, ground).toFixed(2),
-          countdown: +ratio(count, ground).toFixed(2),
+          countdown: +ratio(count, lamp).toFixed(2),
           help: +ratio(helpFg, helpBg).toFixed(2)
         };
       });
@@ -1986,7 +1984,7 @@ test.describe('Accessibility', () => {
     const tabs = page.locator('#tabs button');
     const n = await tabs.count();
     for (let i = 0; i < n; i++) {
-      expect((await tabs.nth(i).innerText()).trim().length).toBeGreaterThan(0);
+      expect((await tabs.nth(i).textContent())!.trim().length).toBeGreaterThan(0);
     }
   });
 
@@ -2027,7 +2025,7 @@ test.describe('v1.4 bundled features', () => {
       }, tab);
       await expect(page.locator(`#view-${tab}.on`)).toBeVisible();
       await expect(page.locator('#helpFab.on')).toHaveCount(0);
-      await expect(page.locator(`#view-${tab} .help-btn`)).toBeVisible();
+      await expect(page.locator('#barHelp')).toBeVisible();
     }
   });
 
@@ -2052,46 +2050,29 @@ test.describe('v1.4 bundled features', () => {
     }
   });
 
-  test('tab bar stays pinned to viewport bottom with content clearance', async ({ page }) => {
+  test('no bar covers the end of a page, and help stays pinned at the top', async ({ page }) => {
     await seedDemo(page);
     await page.setViewportSize({ width: 430, height: 932 });
     for (const tab of ['now', 'calm', 'me'] as const) {
       await page.evaluate((t) => {
         (document.querySelector(`#tabs button[data-tab="${t}"]`) as HTMLElement).click();
       }, tab);
+      await expect(page.locator(`#view-${tab}.on`)).toBeVisible();
       const layout = await page.evaluate((t) => {
-        const tabs = document.getElementById('tabs')!;
+        window.scrollTo(0, document.documentElement.scrollHeight);
         const view = document.getElementById('view-' + t)!;
-        const help = view.querySelector('.help-btn') as HTMLElement | null;
-        const tr = tabs.getBoundingClientRect();
-        const padBottom = parseFloat(getComputedStyle(view).paddingBottom);
-        // Help's document-bottom must sit above the reserved tab clearance.
-        let helpClearsTabs = true;
-        if (help) {
-          const helpBottomDoc = help.getBoundingClientRect().bottom + window.scrollY;
-          const contentFloor = document.documentElement.scrollHeight - tr.height;
-          helpClearsTabs = helpBottomDoc <= contentFloor + 4;
-        }
+        view.scrollTop = view.scrollHeight;
+        const last = view.lastElementChild!.getBoundingClientRect();
+        const help = document.getElementById('barHelp')!.getBoundingClientRect();
         return {
-          position: getComputedStyle(tabs).position,
-          tabsBottom: tr.bottom,
-          tabsH: tr.height,
-          viewportH: window.innerHeight,
-          padBottom,
-          helpClearsTabs,
-          helpIsLast: help ? help === view.lastElementChild : true
+          bar: getComputedStyle(document.getElementById('tabs')!).display,
+          lastBottom: last.bottom, helpTop: help.top, helpBottom: help.bottom, vh: window.innerHeight
         };
       }, tab);
-      expect(layout.position, `${tab} tabs position`).toBe('fixed');
-      expect(Math.abs(layout.tabsBottom - layout.viewportH), `${tab} tabs at bottom`).toBeLessThanOrEqual(2);
-      expect(layout.padBottom, `${tab} view pad`).toBeGreaterThanOrEqual(layout.tabsH);
-      expect(layout.helpClearsTabs, `${tab} help clears tab zone`).toBe(true);
-      // Now: Help sits above More (SOUL-P1-04 / Q-3). Other tabs keep Help last.
-      if (tab === 'now') {
-        expect(layout.helpIsLast, 'now help above More').toBe(false);
-      } else {
-        expect(layout.helpIsLast, `${tab} help at end`).toBe(true);
-      }
+      expect(layout.bar, `${tab}: no bottom bar`).toBe('none');
+      expect(layout.lastBottom, `${tab}: page end visible`).toBeLessThanOrEqual(layout.vh + 1);
+      expect(layout.helpTop, `${tab}: help pinned`).toBeGreaterThanOrEqual(0);
+      expect(layout.helpBottom, `${tab}: help pinned`).toBeLessThan(120);
     }
   });
 
@@ -2268,18 +2249,18 @@ test.describe('v1.4 bundled features', () => {
     await expect(sheet).toHaveAttribute('aria-modal', 'true');
   });
 
-  test('Phase G: reduced motion flag and focusable main tabs', async ({ page }) => {
+  test('Phase G: reduced motion keeps the three words visible and focusable', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await seedDemo(page);
-    const tabs = page.locator('#tabs [role="tab"]');
-    await expect(tabs).toHaveCount(5);
-    for (let i = 0; i < 5; i++) {
-      await expect(tabs.nth(i)).toBeVisible();
-      const box = await tabs.nth(i).boundingBox();
-      expect(box && box.height >= 44).toBeTruthy();
+    await page.locator('#goHome').click();
+    const words = page.locator('#tabs button:visible');
+    await expect(words).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      const box = await words.nth(i).boundingBox();
+      expect(box && box.height >= 48).toBeTruthy();
     }
-    await page.getByRole('tab', { name: 'Calm' }).focus();
-    await expect(page.getByRole('tab', { name: 'Calm' })).toBeFocused();
+    await words.nth(2).focus();
+    await expect(page.getByRole('button', { name: 'Calm', exact: true })).toBeFocused();
   });
 
   test('Phase D: journal and park autofocus; path and settings do not open text fields', async ({ page }) => {
@@ -2527,10 +2508,10 @@ test.describe('Offline', () => {
     await dismissSplash(page);
 
     await expect(page.locator('#view-now')).toBeVisible();
-    await expect(page.locator('.view.on .help-btn')).toBeVisible();
+    await expect(page.locator('#barHelp')).toBeVisible();
 
     // Crisis routes must survive with no connection.
-    await page.locator('.view.on .help-btn').click();
+    await page.locator('#barHelp').click();
     expect(await page.locator('#panicLinks a').count()).toBeGreaterThan(0);
 
     await context.setOffline(false);
@@ -2751,11 +2732,11 @@ test.describe('Phase J — final QA stress', () => {
     expect(ok).toBe(true);
   });
 
-  test('320px viewport keeps Help and tabs usable', async ({ page }) => {
+  test('320px viewport keeps Help and the way home usable', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await seedDemo(page);
-    await expect(page.locator('#tabs')).toBeVisible();
-    await page.locator('.view.on .help-btn').click();
+    await expect(page.locator('#goHome')).toBeVisible();
+    await page.locator('#barHelp').click();
     await expect(page.locator('#panic.on')).toBeVisible();
     await expect(page.locator('#panicExit')).toBeVisible();
     const min = await page.evaluate(() => {
@@ -2795,7 +2776,7 @@ test.describe('Phase J — final QA stress', () => {
       await page.reload();
       await page.waitForFunction(() => !!(window as any).__soulcap && (window as any).__APP_READY__ === true);
       await dismissSplash(page);
-      await page.locator('.view.on .help-btn').click();
+      await page.locator('#barHelp').click();
       await expect(page.locator('#panic.on')).toBeVisible();
       await expect(page.locator('#panicLinks')).toBeVisible();
       await context.setOffline(false);
@@ -2804,11 +2785,11 @@ test.describe('Phase J — final QA stress', () => {
 });
 
 test.describe('Quiet Depth V1 — splash', () => {
-  test('splash is the lamp + wordmark only (no mark/tag)', async ({ page }) => {
+  test('splash is the wordmark only (no mark/tag)', async ({ page }) => {
     await page.goto('/');
     await page.waitForFunction(() => !!(window as any).__soulcap);
     // Structure must exist even after auto-dismiss adds .gone
-    await expect(page.locator('#splash.cap-poster')).toHaveCount(1);
+    await expect(page.locator('#splash')).toHaveCount(1);
     await expect(page.locator('#splash')).toContainText('SoulCap');
     await expect(page.locator('#splash .mark')).toHaveCount(0);
     await expect(page.locator('#splash .tag')).toHaveCount(0);
@@ -2818,28 +2799,29 @@ test.describe('Quiet Depth V1 — splash', () => {
 });
 
 test.describe('Quiet Depth V2 — welcome/onboarding', () => {
-  test('welcome fills the screen with the lamp, one promise and two choices', async ({ page }) => {
+  test('welcome is the lantern, the name, and two ways on', async ({ page }) => {
     await page.goto('/');
     await page.waitForFunction(() => !!(window as any).__soulcap);
     await page.evaluate(() => document.getElementById('splash')?.classList.add('gone'));
     const welcome = page.locator('#view-welcome');
-    await expect(welcome.locator('.cap-poster__art')).toBeVisible();
-    await expect(welcome.locator('h1.cap-poster__line')).toBeVisible();
-    await expect(welcome.locator('.help-btn')).toBeVisible();
-    await expect(welcome.locator('.welcome-mark')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Begin' })).toBeVisible();
+    await expect(welcome.locator('.lh-hold')).toBeVisible();
+    await expect(welcome.getByRole('heading', { name: 'SoulCap' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'I need help now' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Go straight in' })).toBeVisible();
   });
 
-  test('onboarding age step uses hairline progress and ruled rows', async ({ page }) => {
+  test('one question follows: age and a plain statement, with no steps after it', async ({ page }) => {
     await page.goto('/');
     await page.waitForFunction(() => !!(window as any).__soulcap);
     await page.evaluate(() => document.getElementById('splash')?.classList.add('gone'));
-    await page.getByRole('button', { name: 'Begin' }).click();
+    await page.getByRole('button', { name: 'Go straight in' }).click();
     const ob = page.locator('#view-onboarding');
-    await expect(ob).toHaveClass(/view-qd/);
-    await expect(ob.locator('.qd-hairline')).toHaveCount(1);
-    await expect(ob.locator('.qd-row').first()).toBeVisible();
-    await expect(ob.locator('.living-field')).toHaveCount(1);
+    await expect(ob).toContainText('Are you 18 or over?');
+    await expect(ob).toContainText(/not therapy|isn’t therapy/i);
+    await ob.getByRole('button', { name: /I.?m 18 or over/i }).click();
+    await expect(page.locator('#view-home.on')).toBeVisible();
+    const st = await page.evaluate(() => (window as any).__soulcap.getState());
+    expect(st).toMatchObject({ ageOk: true, consent: true, onboarded: true });
   });
 });
 
@@ -2850,7 +2832,7 @@ test.describe('Phase 1–4 live invariants (Fable QA)', () => {
     if (testInfo.project.name !== 'mobile') return;
     await page.goto('/');
     await dismissSplash(page);
-    await page.getByRole('button', { name: 'Begin' }).click();
+    await page.getByRole('button', { name: 'Go straight in' }).click();
     await page.getByRole('button', { name: 'I need help now' }).click();
     await expect(page.locator('#panic.on')).toBeVisible();
     await expect(page.locator('#panicLinks')).toContainText(/not therapy|self-help tools|crisis service/i);
@@ -2890,7 +2872,8 @@ test.describe('Phase 1–4 live invariants (Fable QA)', () => {
       const book = node.querySelector('.book-cover')!.getBoundingClientRect();
       return { hTop: h.top, bookTop: book.top, heroH: node.getBoundingClientRect().height };
     });
-    expect(heights.hTop).toBeLessThan(heights.bookTop);
+    // The notebook itself leads now; its title sits right after it.
+    expect(heights.hTop - heights.bookTop).toBeLessThan(120);
     expect(heights.heroH).toBeGreaterThan(160);
   });
 
@@ -3079,9 +3062,8 @@ test.describe('V13 You insights + empty middle (SPEC-v7)', () => {
         return { ok: false, reason: 'missing-stage', dead: null as number | null };
       }
       const sr = stage.getBoundingClientRect();
-      const tr = tabs.getBoundingClientRect();
-      // Bare gap below stage to tabs — living stage should reach near chrome.
-      const dead = Math.round(tr.top - sr.bottom);
+      // Bare gap below the stage: it should reach near the bottom of the screen.
+      const dead = Math.round(window.innerHeight - sr.bottom);
       return {
         ok: true,
         dead,
@@ -3092,7 +3074,6 @@ test.describe('V13 You insights + empty middle (SPEC-v7)', () => {
       };
     });
     expect(map.ok, JSON.stringify(map)).toBe(true);
-    expect(map.hasLiving, 'map empty needs living field').toBe(true);
     expect(map.purpose.length, 'map empty needs quiet purpose').toBeGreaterThan(8);
     expect(map.dead!, `map empty dead space below stage (got ${map.dead})`).toBeLessThanOrEqual(96);
     expect(map.insightForbidden).toBe(false);
@@ -3184,6 +3165,7 @@ test.describe('SPEC-v8 IA', () => {
 
   test('Cold-open shows labelled Example week, not fake user history', async ({ page }) => {
     await freshThrough(page);
+    await clickTab(page, 'now');
     const preview = await page.evaluate(() => {
       const btn = document.querySelector('#view-now .progress-glance');
       return {

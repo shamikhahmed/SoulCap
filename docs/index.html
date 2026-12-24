@@ -35,10 +35,10 @@ else{document.documentElement.setAttribute('lang','en');document.documentElement
 <link rel="stylesheet" href="brand.css"/>
 <link rel="stylesheet" href="app.css"/>
 <link rel="stylesheet" href="ios-tokens.css"/>
-<link rel="preload" as="image" href="assets/welcome.webp" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="cap-poster.css">
+<link rel="preload" as="font" href="vendor/fonts/nunito-latin-wght-normal.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="technique-scenes.css">
 <link rel="stylesheet" href="feelings-wheel.css">
+<link rel="stylesheet" href="lantern.css">
 </head>
 <body data-cap-app="1">
 
@@ -76,49 +76,38 @@ else{document.documentElement.setAttribute('lang','en');document.documentElement
 </script>
 
 <!-- ── Splash ────────────────────────────────────────────────── -->
-<div id="splash" aria-hidden="true" class="cap-poster cap-poster--fixed cap-poster--splash">
-    <img class="cap-poster__art" src="assets/welcome.webp" alt="" width="900" height="1440">
-    <div class="cap-poster__copy">
-      <p class="cap-poster__line">SoulCap</p>
-      <p class="cap-poster__sub">A quiet place</p>
-    </div>
-  </div>
+<div id="splash" aria-hidden="true"><p>SoulCap</p></div>
 
 <div id="app">
 
   <p id="offline" class="offline-tag" hidden>Offline — everything here still works.</p>
 
+  <header id="lampbar">
+    <button id="goHome" type="button" aria-label="Back to the lantern">
+      <svg viewBox="0 0 32 40" aria-hidden="true"><path class="lb-cord" d="M16 0v6M16 33v4"/><path class="lb-paper" d="M9 7h14c4 4 6 8 6 12.500S27 28 23 32H9C5 28 3 24 3 19.500S5 11 9 7Z"/><path class="lb-ribs" d="M5.500 12.500Q16 10 26.500 12.500M3.500 18Q16 16 28.500 18M4 24Q16 23 28 24M7 29Q16 28.500 25 29"/></svg>
+    </button>
+    <button id="barHelp" type="button" class="help-btn">I need help now</button>
+  </header>
+
   <main id="views">
     <section id="view-welcome"    class="view" aria-label="Welcome"></section>
     <section id="view-onboarding" class="view" aria-label="Getting started"></section>
-    <section id="view-now"        class="view" aria-label="Now"></section>
+    <section id="view-home"       class="view" aria-label="Home"></section>
+    <section id="view-now"        class="view" aria-label="Check in"></section>
     <section id="view-calm"       class="view" aria-label="Calm"></section>
     <section id="view-journal"    class="view" aria-label="Journal"></section>
-    <section id="view-map"        class="view" aria-label="People"></section>
+    <section id="view-map"        class="view" aria-label="My people"></section>
     <section id="view-me"         class="view" aria-label="You"></section>
   </main>
 
-  <nav id="tabs" role="tablist" aria-label="Main">
-    <button data-tab="now" role="tab" aria-selected="true" aria-controls="view-now">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-      <span>Now</span>
-    </button>
-    <button data-tab="calm" role="tab" aria-selected="false" aria-controls="view-calm">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 12c3.5 0 3.5-4 7-4s3.5 4 7 4 3.5-2 4-2"/><path d="M3 17c3.5 0 3.5-3 7-3s3.5 3 7 3 3.5-1.5 4-1.5"/></svg>
-      <span>Calm</span>
-    </button>
-    <button data-tab="journal" role="tab" aria-selected="false" aria-controls="view-journal">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 0 1 2-2z"/><path d="M8 8h7M8 12h7"/></svg>
-      <span>Journal</span>
-    </button>
-    <button data-tab="map" role="tab" aria-selected="false" aria-controls="view-map">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="3.5" r="1.5" fill="currentColor"/><circle cx="19.5" cy="15" r="1.5" fill="currentColor"/></svg>
-      <span>People</span>
-    </button>
-    <button data-tab="me" role="tab" aria-selected="false" aria-controls="view-me">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4"/></svg>
-      <span>You</span>
-    </button>
+  <!-- The three words. They sit under the lantern at home (app.js moves them there).
+       Check in and You open from the index at the end of Calm. -->
+  <nav id="tabs" aria-label="Main">
+    <button data-tab="journal"><span>Journal</span></button>
+    <button data-tab="map"><span>My people</span></button>
+    <button data-tab="calm"><span>Calm</span></button>
+    <button data-tab="now" hidden><span>Check in</span></button>
+    <button data-tab="me" hidden><span>You</span></button>
   </nav>
 </div>
 
@@ -148,7 +137,7 @@ else{document.documentElement.setAttribute('lang','en');document.documentElement
     <div id="pacerRing" class="pacer-ring"></div>
     <div id="pacer" class="pacer"><span id="pacerCount" class="pacer-count">4</span></div>
   </div>
-  <p class="panic-sub">Nothing to get right. Follow the circle if it helps, ignore it if it doesn’t.</p>
+  <p class="panic-sub">Nothing to get right. Follow the lantern if it helps, ignore it if it doesn’t.</p>
   <div id="panicVoice" class="voice-row"></div>
   <div id="panicLinks" class="stack"></div>
   <button id="panicExit" class="btn quiet">I’m okay — go back</button>
@@ -244,6 +233,9 @@ window.APPROACH_PACKS = window.APPROACH_PACKS || {};
 <script src="data.js" onerror="console.warn('SoulCap data.js failed to load');"></script>
 <script src="technique-scenes.js"></script>
 <script src="feelings-wheel.js"></script>
+<script src="lantern-home.js"></script>
+<script src="suggest.js"></script>
+<script src="data-review.js"></script>
 <script src="app.js"></script>
 <script src="js/hig-dt.js"></script>
 </body>

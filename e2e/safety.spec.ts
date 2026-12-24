@@ -6,7 +6,7 @@ import { test, expect, Page } from '@playwright/test';
 
 /** Demo state, splash dismissed. Demo already marks welcome + onboarding done. */
 async function seedDemo(page: Page) {
-  await page.goto('/?demo=1', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?demo=1&tab=now', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(
     () =>
       !!(window as any).__soulcap &&
@@ -47,17 +47,14 @@ async function openSettings(page: Page) {
 async function toAgeGate(page: Page) {
   await page.goto('/');
   await dismissSplash(page);
-  await page.getByRole('button', { name: 'Begin' }).click();
+  await page.getByRole('button', { name: 'Go straight in' }).click();
 }
 
 /** Full fresh onboarding into the app: age → name → consent → concerns (no country). */
 async function freshThrough(page: Page) {
   await toAgeGate(page);
   await page.getByRole('button', { name: /I.?m 18 or over/i }).click();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click(); // name step
-  await page.getByRole('button', { name: 'I understand' }).click();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click(); // motion preset
-  await page.getByRole('button', { name: /Skip — just let me in/ }).click();
+  await expect(page.locator('#view-home.on')).toBeVisible();
 }
 
 test.describe('Safety kernel — risk tiers', () => {
@@ -210,7 +207,7 @@ test.describe('Help is always reachable', () => {
       await page.evaluate((t) => {
         (document.querySelector(`#tabs button[data-tab="${t}"]`) as HTMLElement).click();
       }, tab);
-      await expect(page.locator('.view.on .help-btn')).toBeVisible();
+      await expect(page.locator('#barHelp')).toBeVisible();
     }
   });
 
@@ -227,7 +224,7 @@ test.describe('Help is always reachable', () => {
 
   test('panic Help is number-free, country-agnostic, and exits in one tap', async ({ page }) => {
     await seedDemo(page);
-    await page.locator('.view.on .help-btn').click();
+    await page.locator('#barHelp').click();
     await expect(page.locator('#panic')).toBeVisible();
     await expect(page.locator('#panicLinks')).toContainText('Get help now');
     // Owner-locked: no crisis phone numbers, no country/region picker.
@@ -247,17 +244,17 @@ test.describe('Help is always reachable', () => {
       await page.evaluate((t) => {
         (document.querySelector(`#tabs button[data-tab="${t}"]`) as HTMLElement).click();
       }, tab);
-      await expect(page.locator('.view.on .help-btn')).toBeVisible();
+      await expect(page.locator('#barHelp')).toBeVisible();
       await expect(page.locator('#helpFab.on')).toHaveCount(0);
     }
     await page.evaluate(() => (document.querySelector('#tabs button[data-tab="calm"]') as HTMLElement).click());
-    await page.locator('#view-calm .help-btn').click();
+    await page.locator('#barHelp').click();
     await expect(page.locator('#panic')).toBeVisible();
   });
 
   test('panic Help never introduces crisis numbers or a region picker (owner-locked)', async ({ page }) => {
     await seedDemo(page);
-    await page.locator('.view.on .help-btn').click();
+    await page.locator('#barHelp').click();
     const links = page.locator('#panicLinks');
     await expect(links).toBeVisible();
     // No dial-able numbers, no region/country selection, no external helpline directory.
@@ -279,7 +276,7 @@ test.describe('Help is always reachable', () => {
     await seedDemo(page);
     // Turn spoken guidance on globally first.
     await page.evaluate(() => { const s = (window as any).__soulcap.getState(); s.voice.on = true; });
-    await page.locator('.view.on .help-btn').click();
+    await page.locator('#barHelp').click();
     const toggle = page.locator('#panicVoice .voice-toggle');
     await expect(toggle).toBeVisible();
     await expect(toggle).toHaveAttribute('aria-pressed', 'false'); // muted by default
@@ -303,12 +300,14 @@ test.describe('Help is always reachable', () => {
   test('onboarding never asks for a country before consent', async ({ page }) => {
     await page.goto('/');
     await dismissSplash(page);
-    await page.getByRole('button', { name: 'Begin' }).click();
-    await page.getByRole('button', { name: /I.?m 18 or over/i }).click();
-    await page.getByRole('button', { name: 'Skip', exact: true }).click();
-    // Next is the plain-language consent, not a region picker.
-    await expect(page.getByText('What this is, plainly.')).toBeVisible();
+    await page.getByRole('button', { name: 'Go straight in' }).click();
+    // The one question carries the plain statement, and no region picker.
+    await expect(page.locator('#view-onboarding')).toContainText('isn’t therapy, a diagnosis or a crisis service');
+    await expect(page.locator('#view-onboarding')).toContainText('stays on this phone');
     await expect(page.getByText('Where are you?')).toHaveCount(0);
+    await expect(page.locator('#view-onboarding select')).toHaveCount(0);
+    // Nothing is agreed until the person says so.
+    expect(await page.evaluate(() => (window as any).__soulcap.getState().consent)).toBeFalsy();
   });
 });
 
@@ -319,13 +318,15 @@ test.describe('Age gate', () => {
     // Stays on onboarding (never enters the app) and shows emergency Help for the region.
     await expect(page.locator('#view-onboarding')).toBeVisible();
     await expect(page.locator('#tabs')).toBeHidden();
+    await expect(page.locator('#view-home')).toBeHidden();
     await expect(page.locator('#under18Help')).toContainText(/SoulCap isn.?t made for you yet|trusted|Emergency/i);
   });
 
-  test('18+ proceeds into onboarding', async ({ page }) => {
+  test('18+ agrees to the plain statement and goes in', async ({ page }) => {
     await toAgeGate(page);
     await page.getByRole('button', { name: /I.?m 18 or over/i }).click();
-    await expect(page.getByText('What should we call you?')).toBeVisible();
+    await expect(page.locator('#view-home.on')).toBeVisible();
+    expect(await page.evaluate(() => (window as any).__soulcap.getState())).toMatchObject({ ageOk: true, consent: true });
   });
 });
 

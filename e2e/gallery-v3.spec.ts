@@ -57,7 +57,7 @@ async function dismissSplash(page: Page) {
 }
 
 async function seedDemo(page: Page) {
-  await page.goto('/?demo=1', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?demo=1&tab=now', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(
     () => Boolean((window as any).__soulcap) && (window as any).__APP_READY__ === true,
     null,

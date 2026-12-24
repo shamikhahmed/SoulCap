@@ -407,7 +407,7 @@ test.describe('Kept to itself', () => {
 test.describe('Connected to the app', () => {
   test.beforeEach(async ({ page }) => {
     await countWork(page);
-    await page.goto('/?demo=1', { waitUntil: 'domcontentloaded' });
+    await page.goto('/?demo=1&tab=now', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => (window as any).__APP_READY__ === true && !!(window as any).__soulcap, null, { timeout: 30000 });
     await page.evaluate(() => document.getElementById('splash')?.remove());
   });

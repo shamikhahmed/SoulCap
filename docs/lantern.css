@@ -1,0 +1,320 @@
+/* SoulCap: the lantern look. Loaded last. One round typeface, one evening palette,
+ * open rows on flat colour. The only gradients are the sky and the lantern's own light.
+ * Type: Nunito (SIL Open Font License 1.1, vendor/fonts/OFL.txt). */
+@font-face{font-family:"Nunito";font-style:normal;font-weight:200 1000;font-display:swap;
+  src:url(vendor/fonts/nunito-latin-wght-normal.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Nunito";font-style:normal;font-weight:200 1000;font-display:swap;
+  src:url(vendor/fonts/nunito-latin-ext-wght-normal.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+:root{
+  --voice:"Nunito",ui-rounded,system-ui,sans-serif;
+  --ui:"Nunito",ui-rounded,system-ui,sans-serif;
+  --type-display:32px;--type-display-lh:1.16;
+  --type-label:15px;--type-label-track:0;
+  --bar-h:56px;--tab-clearance:0px;
+  --lamp:#F6B26B;--dusk-ink:#FFF3E2;--dusk-deep:#1C1E45;
+}
+
+/* ── Colour ─────────────────────────────────────────────────────────────── */
+:root,:root[data-theme="light"]{
+  --ground:#F0EFF9;--surface:#FAF9FE;--surface-2:#E5E3F3;--sunken:#DBD8EC;
+  --line:rgba(28,30,69,.13);--line-strong:rgba(28,30,69,.26);
+  --ink:#1C1E45;--ink-2:#494B72;--ink-3:#5B5D83;
+  --layer-1:var(--surface);--crisis:#8E2A3C;--crisis-soft:rgba(142,42,60,.09);--crisis-ink:#FFF3E2;
+  --shadow-1:none;--shadow-2:0 10px 30px rgba(28,30,69,.14);--grain-opacity:0;
+}
+:root:not([data-accent="lilac"]):not([data-accent="mulberry"]):not([data-theme="ocean"]):not([data-theme="forest"]){
+  --accent:#7F4E86;--accent-press:#683D6F;--accent-ink:#FFF3E2;--accent-soft:rgba(127,78,134,.14);--accent-glow:rgba(127,78,134,.2);--accent-grad:none;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]){
+    --ground:#15163A;--surface:#1F2149;--surface-2:#2A2B58;--sunken:#0F1030;
+    --line:rgba(255,243,226,.13);--line-strong:rgba(255,243,226,.28);
+    --ink:#FFF3E2;--ink-2:#CFC3D6;--ink-3:#B3A8C6;
+    --layer-1:var(--surface);--crisis:#FFB4A3;--crisis-soft:rgba(255,180,163,.13);--crisis-ink:#1C1E45;
+    --shadow-1:none;--shadow-2:0 12px 34px rgba(5,6,24,.5);--grain-opacity:0;
+  }
+  :root:not([data-theme]):not([data-accent="lilac"]):not([data-accent="mulberry"]):not([data-x]):not([data-y]){
+    --accent:#F6B26B;--accent-press:#E29A52;--accent-ink:#1C1E45;--accent-soft:rgba(246,178,107,.17);--accent-glow:rgba(246,178,107,.24);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#15163A;--surface:#1F2149;--surface-2:#2A2B58;--sunken:#0F1030;
+  --line:rgba(255,243,226,.13);--line-strong:rgba(255,243,226,.28);
+  --ink:#FFF3E2;--ink-2:#CFC3D6;--ink-3:#B3A8C6;
+  --layer-1:var(--surface);--crisis:#FFB4A3;--crisis-soft:rgba(255,180,163,.13);--crisis-ink:#1C1E45;
+  --shadow-1:none;--shadow-2:0 12px 34px rgba(5,6,24,.5);--grain-opacity:0;
+}
+:root[data-theme="night"]{
+  --ground:#0B0C22;--surface:#14152F;--surface-2:#1C1D3C;--sunken:#070818;
+  --ink:#E3D6CE;--ink-2:#B6AABB;--ink-3:#968BA3;--layer-1:var(--surface);--grain-opacity:0;
+}
+:root[data-theme="dark"]:not([data-accent="lilac"]):not([data-accent="mulberry"]):not([data-x]):not([data-y]),
+:root[data-theme="amoled"]:not([data-accent="lilac"]):not([data-accent="mulberry"]):not([data-x]):not([data-y]){
+  --accent:#F6B26B;--accent-press:#E29A52;--accent-ink:#1C1E45;--accent-soft:rgba(246,178,107,.17);--accent-glow:rgba(246,178,107,.24);
+}
+:root[data-theme="night"]:not([data-accent="lilac"]):not([data-accent="mulberry"]):not([data-x]):not([data-y]){
+  --accent:#CF9258;--accent-press:#B67C45;--accent-ink:#0B0C22;--accent-soft:rgba(207,146,88,.16);--accent-glow:rgba(207,146,88,.2);
+}
+:root{--glow:none;--living:none;--layer-0:var(--ground)}
+
+/* ── Type and surfaces, everywhere ──────────────────────────────────────── */
+body,button,input,select,textarea{font-family:var(--ui)}
+body{background:var(--ground);color:var(--ink)}
+.h-voice,.h-sec,.qd-prompt,.type-display,.card-title,.nav-header .nav-title{font-weight:600;letter-spacing:-.012em;text-wrap:balance}
+.eyebrow,.section-label,.ht-meta,.glance-label,.je-date,.jd,.type-label,.st-label,.domain,.tile-meta,.lr-meta,
+.qd-suggest .ht-meta,.calm-featured .ht-meta,.progress-glance .glance-label,.progress-dash .glance-label,.j-entry .jd{
+  text-transform:none!important;letter-spacing:0!important;font-size:15px!important;font-weight:500}
+.p-voice,.reason,.ht-reason,.je-prompt,.qd-tagline,textarea::placeholder,input::placeholder{font-style:normal!important}
+.living-field,.map-living,.me-empty-living,.map-empty-living{display:none!important}
+.card,.card.raised,.notice,.tile,.stat-tile,.hero-tile,.map-stage .map-wrap{border-radius:22px;box-shadow:none}
+.notice,.card{border-color:transparent;background:var(--surface)}
+.qd-hero{background:none;overflow:visible;padding-top:var(--space-2)}
+.btn{border-radius:999px;box-shadow:none;font-weight:700;background:var(--accent);min-height:52px}
+.btn.ghost,.btn.quiet,.btn.danger{background:transparent;font-weight:600}
+.btn.quiet{color:var(--ink-2)}
+.chip{border-radius:999px;box-shadow:none;font-weight:600}
+input[type="text"],input[type="search"],input[type="password"],select,textarea{border-radius:18px}
+.qd-ruled .list-row .lr-title,.list-row .lr-title{font-weight:600}
+.qd-suggest .ht-reason,.qd-suggest .reason{border:0;padding:0}
+#sheetPanel{border-radius:30px 30px 0 0}
+
+/* ── The bar above every inside page: a lantern home, and help ──────────── */
+#lampbar{display:none;position:sticky;top:0;z-index:30;align-items:center;justify-content:space-between;
+  padding:var(--sat) var(--space-4) 0;height:calc(var(--bar-h) + var(--sat));background:var(--ground)}
+html[data-screen="now"] #lampbar,html[data-screen="calm"] #lampbar,html[data-screen="journal"] #lampbar,
+html[data-screen="map"] #lampbar,html[data-screen="me"] #lampbar{display:flex}
+#goHome{width:48px;height:48px;margin-left:-10px;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+#goHome svg{width:28px;height:35px;overflow:visible}
+.lb-paper{fill:var(--lamp)}
+.lb-ribs{fill:none;stroke:#8A4A33;stroke-opacity:.5;stroke-width:1}
+.lb-cord{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;fill:none}
+#lampbar .help-btn{width:auto;min-height:48px;margin:0 -8px 0 0;padding:0 8px;border:0;background:none;box-shadow:none;
+  color:var(--crisis);font-size:16px;font-weight:700}
+#views .view:not(.lh-view){padding-top:var(--space-3);padding-bottom:calc(var(--space-6) + var(--sab))}
+/* Help is already in the bar above, so pages do not repeat it. */
+#view-now .help-btn,#view-calm .help-btn,#view-journal .help-btn,#view-map .help-btn,#view-me .help-btn{display:none}
+
+/* ── The lantern scene ──────────────────────────────────────────────────── */
+#views .lh-view{position:fixed;inset:0;z-index:5;padding:0;max-width:none;animation:none;view-transition-name:none}
+.lh{--lh-land:#15163A;--lh-paper:#A392B8;position:absolute;inset:0;display:flex;flex-direction:column;color:var(--dusk-ink);
+  background:var(--lh-land);overflow:hidden auto;-webkit-tap-highlight-color:transparent}
+.lh-sky{position:relative;flex:1 1 0;min-height:220px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lh-stars{position:absolute;inset:0;pointer-events:none}
+.lh-stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#FFF3E2}
+.lh-hold{position:relative;height:min(74%,470px);aspect-ratio:300/330;max-width:86vw;margin-top:2%;padding:0;border:0;border-radius:44%;
+  background:none;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lh-hold:focus{outline:none}
+.lh-hold:focus-visible:not(.by-touch){outline:3px solid var(--dusk-ink);outline-offset:4px}
+.lh-lantern{width:100%;height:100%;overflow:visible;display:block;pointer-events:none}
+.lh-cord{stroke:#241A3A;stroke-width:2;stroke-linecap:round;fill:none}
+.lh-wood{fill:#241A3A}
+.lh-paper{fill:var(--lh-paper)}
+.lh-ribs{fill:none;stroke:#5E3346;stroke-opacity:.34;stroke-width:1.3}
+.lh-hang{transform-origin:150px -300px;animation:lh-sway 11s ease-in-out infinite alternate}
+@keyframes lh-sway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+:root[data-motion="still"] .lh-hang{animation:none}
+@media (prefers-reduced-motion:reduce){.lh-hang{animation:none}}
+
+.lh-land{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;
+  padding:6px 24px calc(14px + var(--sab,0px));background:var(--lh-land);text-align:center}
+.lh-ridge{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(22px,5vh,46px);fill:var(--lh-land);pointer-events:none}
+/* The lantern's light, falling on the ground beneath it */
+.lh-ground{position:absolute;left:50%;top:-70px;width:min(760px,130vw);height:240px;transform:translateX(-50%);opacity:0;pointer-events:none;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(246,178,107,.34),rgba(246,178,107,.1) 55%,transparent)}
+.lh-land>:not(.lh-ridge):not(.lh-ground){position:relative}
+.lh-hint{min-height:26px;margin:0 0 6px;font-size:17px;line-height:26px;font-weight:500;color:var(--dusk-ink)}
+.lh-help.help-btn,.lh-quiet{min-height:48px;width:auto;margin:0;padding:0 18px;border:0;background:none;box-shadow:none;
+  color:var(--dusk-ink);font:600 17px/1.2 var(--ui);cursor:pointer}
+.lh-help.help-btn{font-weight:700;color:#FFC9A8}
+.lh :focus-visible{outline-color:var(--dusk-ink)}
+
+#tabs{position:static;transform:none;width:auto;display:flex;flex-direction:column;align-items:center;gap:0;margin:0 0 8px;padding:0;
+  background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-transparency="reduced"] #tabs{background:none;border:0}
+#tabs button{flex:none;min-height:50px;padding:0 26px;background:none;border:0;color:var(--dusk-ink);cursor:pointer}
+#tabs button[hidden]{display:none}
+#tabs button span{font:600 29px/1.2 var(--ui);letter-spacing:-.01em;overflow:visible}
+@media (hover:hover){#tabs button:hover span{color:var(--lamp)}}
+@media (max-height:640px){#tabs button{min-height:48px}#tabs button span{font-size:25px}}
+@media (min-width:700px),(max-height:480px){#tabs{flex-direction:row;gap:8px}#tabs button{padding:0 24px}}
+@media (min-width:700px){.lh-land{padding-bottom:calc(30px + var(--sab,0px))}.lh-hint{font-size:19px;margin-bottom:12px}}
+
+.lh-words{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;max-width:440px}
+html[data-screen="welcome"] .lh-words{display:contents}
+html[data-screen="welcome"] .lh-hint{order:1;margin-bottom:22px}
+html[data-screen="welcome"] .lh-words button{order:2}
+.lh-name{margin:2px 0 4px;font:600 34px/1.15 var(--ui);letter-spacing:-.015em}
+.lh-ask{margin:0 0 6px;font:600 29px/1.18 var(--ui);letter-spacing:-.012em}
+.lh-plain{margin:0 0 6px;font-size:16px;line-height:1.45;color:var(--dusk-ink);text-wrap:pretty}
+.lh-go.btn{width:100%;margin-top:8px;background:var(--lamp);color:var(--dusk-deep);font-size:17px}
+html[data-screen="onboarding"] .lh-hint{display:none}
+@media (max-height:640px){.lh-ask{font-size:24px}.lh-plain{font-size:15px;line-height:1.4;margin-bottom:4px}.lh-sky{min-height:150px}}
+
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--dusk-deep);color:var(--dusk-ink);transition:opacity .28s ease-out}
+#splash p{margin:0;font:600 30px/1 var(--ui)}
+
+/* ── Calm: everything, as words ─────────────────────────────────────────── */
+.every{display:flex;flex-direction:column;gap:var(--space-5);margin-top:var(--space-5);padding-top:var(--space-5);border-top:1px solid var(--line-strong)}
+.every-title{margin:0;font:600 17px/1.3 var(--ui);color:var(--ink-2)}
+.every-words{display:flex;flex-wrap:wrap;margin:0 -9px}
+.every-word{min-height:48px;padding:6px 9px;border:0;background:none;color:var(--ink);font:600 20px/1.25 var(--ui);text-align:left;cursor:pointer;border-radius:12px}
+.every-word:hover{color:var(--accent)}
+.calm-featured .reason{margin-top:6px;color:var(--ink)}
+
+/* ── Check in ───────────────────────────────────────────────────────────── */
+#view-now .now-hero .chip{min-height:50px;padding:0 18px;font-size:17px}
+
+/* ── Journal: a notebook ────────────────────────────────────────────────── */
+.qd-hero.journal-hero{display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:0;box-shadow:none;background:none}
+.qd-hero.journal-hero .eyebrow{display:none}
+.qd-hero.journal-hero .journal-cover-card{order:-1;width:min(236px,64vw);height:auto;aspect-ratio:3/4;min-height:0;margin:4px auto var(--space-4);
+  flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px;padding:20px 16px 18px 40px;border:0;
+  border-radius:8px 20px 20px 8px;background:var(--bc-a);color:var(--cover-text);
+  box-shadow:7px 6px 0 -1px var(--surface),8px 7px 0 0 var(--line-strong),14px 12px 0 -2px var(--surface),15px 13px 0 -1px var(--line-strong)}
+.qd-hero.journal-hero .journal-cover-card .bc-spine{left:0;top:0;bottom:0;width:24px;background:rgba(20,14,40,.28);border-radius:8px 0 0 8px}
+.qd-hero.journal-hero .journal-cover-card .bc-edge{display:none}
+.qd-hero.journal-hero .journal-cover-card::after{left:auto;right:26px;top:0;bottom:0;width:7px;background:rgba(20,14,40,.3)}
+.qd-hero.journal-hero .journal-cover-card .bc-sticker{position:absolute;top:26px;left:40px;font-size:34px}
+.qd-hero.journal-hero .journal-cover-card .bc-sub{order:2;font-size:17px;font-weight:600}
+.qd-hero.journal-hero .journal-cover-card .bc-edit{order:3;position:relative;top:auto;right:auto;margin:0;min-height:0;padding:0;border:0;background:none;box-shadow:none;
+  color:var(--cover-text);font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.qd-hero.journal-hero .journal-hero-sub{max-width:32ch}
+/* The page itself: ruled lines and a margin. Every line of text sits on a rule. */
+.journal-contents-block{--rule:32px;margin-top:var(--space-3)}
+.journal-contents{gap:0!important;border-radius:6px 20px 20px 6px;background-color:var(--surface);
+  background-image:linear-gradient(90deg,transparent 35px,var(--margin-line,rgba(217,119,122,.6)) 35px 36.5px,transparent 36.5px),repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);
+  padding:0 14px 32px 48px}
+.journal-contents .journal-month-heading{margin:0!important;padding:0!important;border:0!important;font:600 19px/32px var(--ui)!important;color:var(--ink)}
+.journal-contents .qd-row.j-entry{padding:0 0 32px!important;border:0!important;min-height:64px;background:none!important;align-items:flex-start}
+.journal-contents .j-entry .jd,.journal-contents .j-entry .jt,.journal-contents .j-entry .jx{margin:0!important;line-height:32px!important}
+.journal-contents .j-entry .jt{font-size:19px!important;font-weight:700}
+.journal-contents .j-entry .jx{font-size:17px!important;color:var(--ink)}
+.journal-contents .j-entry .jphotos{margin:4px 0!important;height:56px}
+.journal-contents .j-entry .lr-chevron{display:none}
+.je-title{font-weight:700}
+#journalEditor,.je-paper,.je-tools{background:var(--surface)}
+.je-paper{position:relative;padding-left:58px}
+.je-paper::before{content:"";position:absolute;left:43px;top:0;bottom:0;width:1.5px;background:rgba(217,119,122,.6)}
+.je-body{font-size:19px;border-radius:0}
+.je-tool{border-radius:50%;border-color:transparent;background:var(--surface-2)}
+
+/* ── My people: light falling off with distance ─────────────────────────── */
+.qd-hero.map-hero-head .eyebrow{display:none}
+.map-stage .map-wrap{background:none;border:0;box-shadow:none;padding-inline:0}
+.map-wrap.map-edge::before{display:none}
+#map .orbit{fill:var(--accent);fill-opacity:.1;stroke:var(--accent);stroke-opacity:.28;stroke-width:1}
+#map .orbit-lab{font-size:12.5px;font-weight:600;letter-spacing:0;fill:var(--ink-2)}
+#map .node-lab{font-size:14px;font-weight:700;stroke:var(--ground);stroke-width:3.5px}
+#map .node circle{filter:none}
+#map .sun{fill:var(--lamp);filter:none;animation:none}
+#map .sun-lab{font-weight:700;font-size:16px;fill:var(--dusk-deep)}
+
+/* ── Lock ───────────────────────────────────────────────────────────────── */
+.applock{background:var(--dusk-deep);color:var(--dusk-ink)}
+.applock .p-sm{color:#CFC3D6}
+.applock-pin{border-radius:999px;background:#2A2B58;border-color:rgba(255,243,226,.28);color:var(--dusk-ink)}
+.applock .btn:not(.ghost):not(.quiet){background:var(--lamp);color:var(--dusk-deep)}
+.applock .btn.ghost,.applock .btn.quiet{color:var(--dusk-ink)}
+
+/* The three words live under the lantern only */
+#app>#tabs{display:none!important}
+
+/* ── Rhythm: one measure between things, not three ──────────────────────── */
+#views .view:not(.lh-view){gap:var(--space-3)}
+.qd-hero,.qd-hero.map-hero-head{margin-bottom:0;padding-bottom:var(--space-2)}
+.qd-suggest,.now-suggest,.calm-featured,.section-block,.qd-ruled{margin-top:var(--space-3)}
+.qd-suggest,.calm-featured{padding:var(--space-3) var(--space-4)}
+.qd-progress,.progress-dash,.week-glance-btn{background:none!important;padding-inline:0!important}
+.me-insight-line{border:0!important;padding-left:0!important}
+.h-voice{margin:0}
+
+/* ── The pacer, in help and in exercises: a small paper lantern ─────────── */
+.pacer,.run-orb{border:0;border-radius:47%/50%;background:var(--lamp);width:158px;height:172px}
+.run-orb{width:136px;height:148px}
+.pacer-ring,.run-orb-ring{border-radius:47%/50%;border:0;background:var(--lamp);opacity:.2;width:178px;height:192px}
+.run-orb-ring{width:158px;height:172px}
+.pacer::before,.pacer::after,.run-orb::before,.run-orb::after{content:"";position:absolute;left:33%;right:33%;height:7px;border-radius:4px;background:#241A3A}
+.pacer::before,.run-orb::before{top:-3px}
+.pacer::after,.run-orb::after{bottom:-3px}
+.pacer-count,.run-orb-count{color:var(--dusk-deep);font-weight:600}
+.panic-step,.run-step,.pill{text-transform:none!important;letter-spacing:0!important;font-size:15px!important}
+
+/* ── Pushed pages and sheets ────────────────────────────────────────────── */
+.nav-header{background:var(--ground);border:0;border-radius:0;box-shadow:none}
+.nav-header .nav-back{background:none;border:0}
+
+/* ── Notebook cover: the title is written on it ─────────────────────────── */
+.qd-hero.journal-hero{display:grid;grid-template-columns:1fr;justify-items:center}
+.qd-hero.journal-hero .journal-cover-card{grid-area:1/1;margin-bottom:26px}
+.qd-hero.journal-hero .h-voice{grid-area:1/1;align-self:start;z-index:3;pointer-events:none;width:min(236px,64vw);margin-top:32px;padding:0 44px 0 42px;box-sizing:border-box;
+  color:var(--cover-text);font-size:27px;text-align:left;overflow-wrap:anywhere}
+.qd-hero.journal-hero .journal-cover-card .bc-sticker{top:auto;bottom:80px}
+
+/* ── Writing: no box around the page ────────────────────────────────────── */
+.je-paper .je-title,.je-paper .je-body{border:0!important;border-radius:0;background-color:transparent;padding-inline:0;outline:none!important;box-shadow:none!important}
+.je-paper:focus-within::before{width:3px;background:#D9777A}
+
+.map-stage{padding:0;margin-bottom:0}
+.map-stage .legend{padding:0 var(--space-4);justify-content:center;border:0}
+#map{margin-top:-7%;margin-bottom:-7%}
+#map .orbit-lab{paint-order:stroke;stroke:var(--ground);stroke-width:3px;stroke-linejoin:round}
+.map-empty-stage,#view-map:has(.map-empty-stage){min-height:0}
+.pacer{width:130px;height:142px}
+.run-orb{width:132px;height:144px}
+.pacer-ring,.run-orb-ring{opacity:0}
+#panic{background:var(--ground)}
+#panicExit{background:var(--ground)}
+.calm-hero .calm-empty{padding-inline:0;margin-inline:0;text-align:left;max-width:none}
+
+/* ── Wide screens: one calm column, no side rail ────────────────────────── */
+@media (min-width:900px){
+  #app{display:flex;flex-direction:column;max-width:640px;padding:0}
+  #tabs{flex-direction:row;height:auto;width:auto;top:auto;left:auto;right:auto;border:0;padding:0;background:none}
+  #tabs button{flex:none;width:auto}
+}
+.lh-hint{text-wrap:balance}
+@media (max-width:359px){.lh-hint{font-size:15.5px}.lh-go.btn{font-size:16px;padding-inline:14px}}
+.pacer-hold{min-height:198px;max-height:none}
+.pacer::before,.pacer::after,.run-orb::before,.run-orb::after{background:#8A4A33}
+/* Going back stays in reach on its own solid strip, and never sits over the button being reached. */
+#panic{scroll-padding-bottom:120px}
+#panicExit{box-shadow:0 0 0 14px var(--ground),0 26px 0 14px var(--ground)}
+#view-calm .reason{border:0;padding-left:0;margin-left:0}
+
+/* A page change is only a picture fading. Presses go through it, so help never misses one. */
+:root{view-transition-name:none}
+::view-transition{pointer-events:none}
+
+/* Help reads top to bottom; its words are never squeezed under the way out. */
+#panicLinks{flex:none}
+/* On a wide screen every full page keeps one comfortable reading column. */
+@media (min-width:760px){
+  #panic,#subview{padding-inline:max(24px,calc((100% - 640px)/2))}
+  #journalEditor{padding-inline:max(0px,calc((100% - 760px)/2))}
+}
+
+/* Only the open page is ever drawn. An older rule kept an empty people map above every other page. */
+#views>.view:not(.on){display:none!important}
+/* Larger text makes the three words larger too. */
+:root[data-text="large"] #tabs button span{font-size:clamp(27px,8vw,33px)}
+@media (max-height:640px){:root[data-text="large"] #tabs button span{font-size:26px}}
+/* An empty map still shows the picture: you in the middle, with room around you. */
+.map-empty-stage::before{content:"You";display:grid;place-items:center;align-self:center;flex:none;width:min(290px,76vw);aspect-ratio:1;margin:0 auto var(--space-4);
+  border-radius:50%;border:1px solid var(--line-strong);color:var(--dusk-deep);font:700 17px/1 var(--ui);
+  background:radial-gradient(closest-side,var(--lamp) 23%,transparent 24%,transparent 36%,var(--line-strong) 36.5%,transparent 37.2%,transparent 67%,var(--line-strong) 67.5%,transparent 68.2%),color-mix(in srgb,var(--accent) 9%,transparent)}
+#view-map .map-empty-stage{justify-content:flex-start;gap:var(--space-3)}
+:root[data-theme="night"] .book-cover{--cover-text:#F1E6D8;color:#F1E6D8}
+:root[data-theme="night"] .book-cover .bc-title{color:#F1E6D8}
+/* Small labels: sentence case, and never too small to read. */
+.domain,.tier,.pill,.preview-badge,.panic-step,.run-step,.story-card .meta,.je-date,.j-entry .jd,.glance-label,.progress-glance .glance-label,.progress-dash .glance-label{
+  font-size:14px;letter-spacing:0;text-transform:none}
+.bs-opt small,.dimension-ends,.voice-hint,.legend span,.offline-tag{font-size:14px;letter-spacing:0}
+.book-cover .bc-edit{font-size:14px}
+.needs{color:var(--ink);font-weight:700;margin:4px 0 8px}
+.needs:empty{display:none}
+.source-link{display:flex;align-items:center;min-height:48px;color:var(--ink);font-size:16px;line-height:1.35;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.eyebrow,.ht-meta,.meta{text-transform:none;letter-spacing:0}
+h1:focus,h2:focus,h3:focus{outline:none}

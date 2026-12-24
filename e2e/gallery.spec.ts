@@ -180,7 +180,7 @@ async function dismissSplash(page: Page) {
 }
 
 async function seedDemo(page: Page) {
-  await page.goto('/?demo=1');
+  await page.goto('/?demo=1&tab=now');
   await page.waitForFunction(() => Boolean((window as any).__soulcap) && (window as any).__APP_READY__ === true);
   await dismissSplash(page);
   await page.evaluate(() => {
@@ -240,8 +240,7 @@ async function captureFreshFlow(page: Page, viewport: keyof typeof VIEWPORTS, sh
   const splash = page.locator('#splash:not(.gone)');
   try {
     await splash.waitFor({ state: 'visible', timeout: 2500 });
-    await expect(page.locator('#splash .splash-living')).toBeAttached();
-    await snap(page, shots, viewport, 'default', 'default', 'splash', 'Splash · Quiet Depth', 'splash');
+    await snap(page, shots, viewport, 'default', 'default', 'splash', 'Splash', 'splash');
   } catch {
     /* race past splash under load — continue without splash frame */
   }
@@ -249,7 +248,7 @@ async function captureFreshFlow(page: Page, viewport: keyof typeof VIEWPORTS, sh
   await dismissSplash(page);
   await snap(page, shots, viewport, 'default', 'default', 'welcome', 'Welcome', 'welcome');
 
-  await page.getByRole('button', { name: 'Begin' }).click();
+  await page.getByRole('button', { name: 'Go straight in' }).click();
   await page.waitForTimeout(300);
   await snap(page, shots, viewport, 'default', 'default', 'onboard-age', 'Onboarding · age', 'onboard/age');
 
@@ -262,22 +261,11 @@ async function captureFreshFlow(page: Page, viewport: keyof typeof VIEWPORTS, sh
   await page.goto('/');
   await page.waitForFunction(() => Boolean((window as any).__soulcap));
   await dismissSplash(page);
-  await page.getByRole('button', { name: 'Begin' }).click();
+  await page.getByRole('button', { name: 'Go straight in' }).click();
   await page.getByRole('button', { name: /I.?m 18 or over/i }).click();
   await page.waitForTimeout(300);
-  await snap(page, shots, viewport, 'default', 'default', 'onboard-name', 'Onboarding · name', 'onboard/name');
+  await snap(page, shots, viewport, 'default', 'default', 'home-first', 'Home · first time', 'tab/home');
 
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
-  await page.waitForTimeout(300);
-  await snap(page, shots, viewport, 'default', 'default', 'onboard-consent', 'Onboarding · consent', 'onboard/consent');
-
-  await page.getByRole('button', { name: 'I understand' }).click();
-  await page.waitForTimeout(300);
-  await snap(page, shots, viewport, 'default', 'default', 'onboard-motion', 'Onboarding · motion', 'onboard/motion');
-
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
-  await page.waitForTimeout(300);
-  await snap(page, shots, viewport, 'default', 'default', 'onboard-concerns', 'Onboarding · concerns', 'onboard/concerns');
 }
 
 async function capturePathResult(page: Page, viewport: string, shots: ManifestShot[]) {
@@ -330,12 +318,9 @@ async function captureAll(page: Page, viewport: keyof typeof VIEWPORTS) {
   await page.goto('/');
   await page.waitForFunction(() => Boolean((window as any).__soulcap));
   await dismissSplash(page);
-  await page.getByRole('button', { name: 'Begin' }).click();
+  await page.getByRole('button', { name: 'Go straight in' }).click();
   await page.getByRole('button', { name: /I.?m 18 or over/i }).click();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
-  await page.getByRole('button', { name: 'I understand' }).click();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
-  await page.getByRole('button', { name: /Skip — just let me in/ }).click();
+  await page.evaluate(() => (document.querySelector('#tabs button[data-tab="now"]') as HTMLElement).click());
   await page.waitForTimeout(400);
   await snap(page, shots, viewport, 'states', 'empty', 'now-cold-example', 'Now · cold Example week', 'tab/now', {
     tab: 'now', state: 'empty-preview',

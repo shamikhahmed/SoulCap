@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 /** Same seed path as safety.spec — demo ready then dismiss splash. */
 async function seedDemo(page: Page) {
-  await page.goto('/?demo=1', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?demo=1&tab=now', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(
     () =>
       !!(window as any).__soulcap &&
@@ -20,79 +20,46 @@ async function seedDemo(page: Page) {
     s.style.opacity = '0';
     s.style.pointerEvents = 'none';
   });
-  await expect(page.locator('#tabs')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('#lampbar')).toBeVisible({ timeout: 10000 });
 }
+
+const SIZES = [[320, 568], [390, 844], [820, 1180], [1280, 900], [1440, 900]];
 
 test.describe('SoulCap viewport contract', () => {
   // One seed — resize in-page so we don't re-boot the catalog on every case.
-  test('phone ↔ desktop chrome + no tab-bar clipping', async ({ page }) => {
+  test('no tab bar; help and the way home stay in reach and nothing overflows', async ({ page }) => {
+    test.setTimeout(90000);
     await seedDemo(page);
-
-    await page.setViewportSize({ width: 375, height: 812 });
-    await page.waitForTimeout(250);
-    const phone = await page.locator('#tabs').evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      const cs = getComputedStyle(el);
-      return {
-        top: r.top,
-        bottom: r.bottom,
-        width: r.width,
-        position: cs.position,
-        flexDir: cs.flexDirection,
-        vh: window.innerHeight,
-        vw: window.innerWidth,
-      };
-    });
-    expect(phone.position).toBe('fixed');
-    expect(phone.top).toBeGreaterThan(phone.vh * 0.6);
-    expect(phone.bottom).toBeGreaterThan(phone.vh - 8);
-    expect(phone.width).toBeGreaterThan(phone.vw * 0.7);
-
-    for (const tab of ['now', 'calm', 'journal', 'map', 'me']) {
-      await page.locator(`#tabs button[data-tab="${tab}"]`).click();
-      await page.waitForTimeout(300);
-      const ok = await page.evaluate(() => {
-        const screen = document.querySelector('.view.on') || document.getElementById('views');
-        const nav = document.getElementById('tabs');
-        if (!screen || !nav) return false;
-        const scroller = screen.scrollHeight > screen.clientHeight ? screen : document.documentElement;
-        scroller.scrollTop = scroller.scrollHeight;
-        const pad = parseFloat(getComputedStyle(screen).paddingBottom) || 0;
-        const navTop = nav.getBoundingClientRect().top;
-        if (pad >= nav.getBoundingClientRect().height - 1) {
-          return screen.getBoundingClientRect().bottom - pad <= navTop + 2;
-        }
-        let el: Element = screen;
-        while ((el as HTMLElement).lastElementChild) {
-          const kids = [...el.children].filter((c) => {
-            const s = getComputedStyle(c);
-            return s.display !== 'none' && s.visibility !== 'hidden';
-          });
-          if (!kids.length) break;
-          el = kids[kids.length - 1];
-        }
-        return el.getBoundingClientRect().bottom <= navTop + 2;
-      });
-      expect(ok, `tab ${tab}: content clear of bottom tabs`).toBe(true);
+    for (const [width, height] of SIZES) {
+      await page.setViewportSize({ width, height });
+      for (const tab of ['home', 'now', 'calm', 'journal', 'map', 'me']) {
+        await page.evaluate((t) => (document.querySelector(t === 'home' ? '#goHome' : `#tabs button[data-tab="${t}"]`) as HTMLElement).click(), tab);
+        await page.locator(`#view-${tab}.on`).waitFor();
+        await page.waitForTimeout(200);
+        const r = await page.evaluate((atHome) => {
+          const helpButton = document.querySelector(atHome ? '#view-home .lh-help' : '#barHelp')!;
+          const view = document.querySelector('.view.on') as HTMLElement;
+          const scroller = view.scrollHeight > view.clientHeight ? view : document.documentElement;
+          
+          scroller.scrollTop = scroller.scrollHeight;
+          const help = helpButton.getBoundingClientRect(), home = document.getElementById('goHome')!.getBoundingClientRect();
+          const hit = document.elementFromPoint(help.left + help.width / 2, help.top + help.height / 2);
+          return {
+            after: help.top, right: help.right, h: help.height, homeH: home.height, homeShown: home.width > 0,
+            hit: !!hit && helpButton.contains(hit),
+            overflow: document.documentElement.scrollWidth - innerWidth,
+            words: document.getElementById('tabs')!.getClientRects().length
+          };
+        }, tab === 'home');
+        const at = `${tab} ${width}x${height}`;
+        expect(r.hit, `${at}: help can be pressed after scrolling`).toBe(true);
+        expect(r.after, `${at}: help on screen`).toBeGreaterThanOrEqual(0);
+        expect(r.right, `${at}: help inside the width`).toBeLessThanOrEqual(width);
+        expect(r.h, `${at}: help tap height`).toBeGreaterThanOrEqual(47.5);
+        if (tab !== 'home') expect(r.homeH, `${at}: way home tap height`).toBeGreaterThanOrEqual(47.5);
+        expect(r.overflow, `${at}: sideways overflow`).toBeLessThanOrEqual(0);
+        if (tab !== 'home') expect(r.words, `${at}: no tab bar`).toBe(0);
+      }
     }
-
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.waitForTimeout(250);
-    const desk = await page.locator('#tabs').evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      const cs = getComputedStyle(el);
-      return {
-        left: r.left,
-        width: r.width,
-        height: r.height,
-        flexDir: cs.flexDirection,
-        vh: window.innerHeight,
-      };
-    });
-    expect(desk.flexDir).toBe('column');
-    expect(desk.left).toBeLessThan(16);
-    expect(desk.width).toBeGreaterThan(180);
-    expect(desk.width).toBeLessThan(280);
-    expect(desk.height).toBeGreaterThan(desk.vh * 0.7);
   });
 });

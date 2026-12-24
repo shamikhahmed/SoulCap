@@ -12,7 +12,7 @@ import {
 } from './helpers/finish-matrix.js';
 
 const SHOTS = path.join('qa', 'finish-loop', 'shots');
-const ROUTES = [{ id: 'home-demo', path: '/?demo=1', primary: '#tabs button[data-tab="now"]' }];
+const ROUTES = [{ id: 'home-demo', path: '/?demo=1', primary: '#tabs button[data-tab="journal"]' }];
 
 const RUN = process.env.FINISH_MATRIX === '1' || process.env.FINISH_MATRIX_FULL === '1';
 

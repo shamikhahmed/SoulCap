@@ -19,7 +19,7 @@ async function dismissSplash(page: Page) {
 }
 
 async function seedDemo(page: Page) {
-  await page.goto('/?demo=1');
+  await page.goto('/?demo=1&tab=now');
   await page.waitForFunction(() => Boolean((window as any).__soulcap) && (window as any).__APP_READY__ === true);
   await dismissSplash(page);
 }
@@ -44,19 +44,14 @@ test.describe('Synthetic user journeys', () => {
     test.setTimeout(60000);
     await page.goto('/');
     await dismissSplash(page);
-    await page.getByRole('button', { name: 'Begin' }).click();
+    await page.getByRole('button', { name: 'Go straight in' }).click();
     await page.getByRole('button', { name: 'I need help now' }).click();
     await expect(page.locator('#panic')).toBeVisible();
     await expect(page.locator('#panic')).toContainText('Nothing to get right');
     await page.getByRole('button', { name: /I’m okay/ }).click();
 
     await page.getByRole('button', { name: /I.?m 18 or over/i }).click();
-    await page.getByRole('textbox', { name: 'Name' }).fill('Aisha');
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await page.getByRole('button', { name: 'I understand' }).click();
-    await page.getByRole('button', { name: 'Skip', exact: true }).click(); // motion
-    await page.getByRole('button', { name: 'Panic' }).click();
-    await page.getByRole('button', { name: 'Start' }).click();
+    await expect(page.locator('#view-home.on')).toBeVisible();
 
     await selectTab(page, 'calm');
     await page.getByRole('button', { name: /Settle down/ }).click();
