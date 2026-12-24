@@ -7,7 +7,7 @@
  *
  * Bump CACHE on every asset change or users get a stale build.
  */
-var CACHE = 'soulcap-v843';
+var CACHE = 'soulcap-v844';
 
 var ASSETS = [
   './',
@@ -47,14 +47,22 @@ var ASSETS = [
   'icons/apple-touch-icon-180.png'
 ];
 
+// Every file gets three tries, a little apart, so one dropped request on a weak connection does not cost offline use.
+async function saveAll(cache, urls) {
+  let left = urls;
+  for (let n = 0; left.length && n < 3; n += 1) {
+    if (n) await new Promise((done) => setTimeout(done, n * 1500));
+    const tried = await Promise.allSettled(left.map((u) => cache.add(u)));
+    left = left.filter((_, i) => tried[i].status === 'rejected');
+  }
+  if (left.length) console.warn('Not saved for offline use:', left.join(', '));
+}
+
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE)
       .then(function (c) {
-        /* Per-URL add — one missing asset must not abort the whole install (CI / flaky servers). */
-        return Promise.all(ASSETS.map(function (url) {
-          return c.add(url).catch(function () { return null; });
-        }));
+        return saveAll(c, ASSETS); /* a missing file must not abort the whole install */
       })
       .then(function () { return self.skipWaiting(); })
   );

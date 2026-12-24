@@ -2457,11 +2457,10 @@ test.describe('v1.7 polish and locale', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openSettings(page);
     await expect(page.locator('#sheet.on')).toBeVisible();
-    const sheetFocus = await page.evaluate(() => {
-      const active = document.activeElement;
-      return Boolean(active && active.closest('#sheetPanel'));
-    });
-    expect(sheetFocus).toBe(true);
+    // Focus moves a moment after the sheet opens, so wait for it instead of looking once.
+    await expect
+      .poll(() => page.evaluate(() => Boolean(document.activeElement?.closest('#sheetPanel'))))
+      .toBe(true);
   });
 
   test('Roman Urdu localizes chrome but library article body stays English', async ({ page }) => {

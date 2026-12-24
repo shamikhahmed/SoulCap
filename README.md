@@ -5,7 +5,7 @@
 
 ![A glowing paper lamp](docs/assets/pitch/object.webp)
 
-**Version:** 8.5.1 · [Open SoulCap](https://shamikhahmed.github.io/SoulCap/) · [Presentation](https://shamikhahmed.github.io/SoulCap/pitch.html) · [Example days](https://shamikhahmed.github.io/apps/soulcap/)
+**Version:** 8.5.2 · [Open SoulCap](https://shamikhahmed.github.io/SoulCap/) · [Presentation](https://shamikhahmed.github.io/SoulCap/pitch.html) · [Example days](https://shamikhahmed.github.io/apps/soulcap/)
 
 <p><img src="docs/assets/pitch/1.webp" alt="Start with what you feel." width="200"> <img src="docs/assets/pitch/2.webp" alt="Start with what you feel." width="200"> <img src="docs/assets/pitch/3.webp" alt="Breathe with it." width="200"> <img src="docs/assets/pitch/4.webp" alt="Write it down. Nobody reads it." width="200"></p>
 
