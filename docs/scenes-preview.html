@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="color-scheme" content="light dark"/>
+<title>Scenes and wheel, for review</title>
+<!-- For review only. Nothing in the app links here and sw.js does not save it.
+     Options: ?theme=light|dark  ?motion=still|moving  ?pace=1.35  ?id=feet-floor  ?step=2  ?only=wheel|scenes -->
+<link rel="stylesheet" href="technique-scenes.css"/>
+<link rel="stylesheet" href="feelings-wheel.css"/>
+<style>
+  :root{--bg:#FAF8FA;--ink:#2B1A2E;--soft:#5A4860;--line:#8A7790;--on:#43294C;--on-ink:#FAF8FA}
+  @media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#100D16;--ink:#ECE8EC;--soft:#C4B5C9;--line:#8B7592;--on:#F6CD92;--on-ink:#2B1A2E}}
+  :root[data-theme="dark"]{--bg:#100D16;--ink:#ECE8EC;--soft:#C4B5C9;--line:#8B7592;--on:#F6CD92;--on-ink:#2B1A2E}
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px 16px 64px;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+  main{max-width:1160px;margin:0 auto}
+  h1,h2,h3{font-family:Georgia,"Iowan Old Style",serif;font-weight:500;line-height:1.25;margin:0}
+  h1{font-size:30px} h2{font-size:25px;margin:48px 0 20px} h3{font-size:21px;margin-top:16px}
+  .lead{margin:8px 0 20px;max-width:60ch;color:var(--soft)}
+  .bar{display:flex;flex-wrap:wrap;gap:12px 20px}
+  .bar label{display:flex;align-items:center;gap:8px;font-size:16px}
+  select,button.act{min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:14px;padding:8px 14px}
+  select{background:var(--bg)}
+  button.act{cursor:pointer} button.act[aria-pressed="true"]{background:var(--on);color:var(--on-ink);border-color:var(--on)}
+  :focus-visible{outline:3px solid var(--on);outline-offset:2px}
+  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:44px 28px}
+  .card{max-width:340px;width:100%;margin:0 auto}
+  .card .txt{min-height:5em;margin:6px 0 12px} .card .n{margin:0;font-size:15px;color:var(--soft)}
+  .card .row{display:flex;flex-wrap:wrap;gap:8px}
+  #out{margin:16px 0 0;text-align:center;font-size:15px;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Scenes and wheel</h1>
+  <p class="lead">Each technique has its own picture. Step through one at a time, or follow the breath where there is one. This page is only for review.</p>
+  <div class="bar">
+    <label>Look <select id="theme"><option value="">Device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <label>Movement <select id="motion"><option value="">Device</option><option value="moving">Moving</option><option value="still">Still</option></select></label>
+    <label>Pace <select id="pace"><option value="1.35">Slow</option><option value="1">Steady</option><option value="0.8">Brisk</option></select></label>
+  </div>
+  <section id="wheelPart"><h2>Wheel of feelings</h2><div id="wheel"></div><p id="out"></p></section>
+  <section id="scenePart"><h2>Techniques</h2><div id="grid"></div></section>
+</main>
+<script src="data.js"></script>
+<script src="technique-scenes.js"></script>
+<script src="feelings-wheel.js"></script>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search), grid = document.getElementById('grid'), cards = [];
+  var ui = { theme: document.getElementById('theme'), motion: document.getElementById('motion'), pace: document.getElementById('pace') };
+  ['theme', 'motion', 'pace'].forEach(function (k) { if (q.get(k)) ui[k].value = q.get(k); ui[k].addEventListener('change', build); });
+  if (q.get('only') === 'wheel') document.getElementById('scenePart').hidden = true;
+  if (q.get('only') === 'scenes') document.getElementById('wheelPart').hidden = true;
+
+  function still() { return ui.motion.value ? ui.motion.value === 'still' : matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function node(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+  function act(text, fn) { var b = node('button', 'act', text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+
+  // Scenes out of view are paused, as only one would ever run in the app.
+  var seen = new IntersectionObserver(function (list) {
+    list.forEach(function (e) { var c = e.target._card; if (c) { if (e.isIntersecting) c.scene.resume(); else c.scene.pause(); } });
+  }, { rootMargin: '80px' });
+
+  function card(skill, startAt) {
+    var c = { i: startAt || 0, timer: 0 }, box = node('article', 'card'), hold = node('div'), txt = node('p', 'txt'), num = node('p', 'n'), row = node('div', 'row'), pace = Number(ui.pace.value);
+    box.appendChild(hold); box.appendChild(node('h3', '', skill.name)); box.appendChild(num); box.appendChild(txt); box.appendChild(row);
+    c.scene = TechniqueScene.mount(hold, skill.id, { pace: pace, reducedMotion: still() });
+    function stop() { clearTimeout(c.timer); c.timer = 0; if (follow) follow.setAttribute('aria-pressed', 'false'); }
+    function show() { txt.textContent = skill.steps[c.i]; num.textContent = 'Step ' + (c.i + 1) + ' of ' + skill.steps.length; c.scene.setStep(c.i); }
+    function move(d) { stop(); c.i = (c.i + d + skill.steps.length) % skill.steps.length; show(); }
+    row.appendChild(act('Back', function () { move(-1); })); row.appendChild(act('Next', function () { move(1); }));
+    var follow = null;
+    if (skill.pattern) {
+      follow = act('Follow the breath', function () {
+        if (c.timer) { stop(); show(); return; }
+        var p = 0; follow.setAttribute('aria-pressed', 'true');
+        (function next() { var ph = skill.pattern.phases[p % skill.pattern.phases.length]; p++; txt.textContent = ph.label; num.textContent = 'Following the breath'; c.scene.setPhase(ph.label, ph.secs * pace); c.timer = setTimeout(next, ph.secs * pace * 1000); }());
+      });
+      follow.setAttribute('aria-pressed', 'false'); row.appendChild(follow);
+    }
+    c.end = function () { stop(); seen.unobserve(box); c.scene.destroy(); box.remove(); };
+    show(); box._card = c; grid.appendChild(box); seen.observe(box); cards.push(c);
+  }
+
+  var wheel = null;
+  function build() {
+    if (ui.theme.value) document.documentElement.setAttribute('data-theme', ui.theme.value); else document.documentElement.removeAttribute('data-theme');
+    document.documentElement.setAttribute('data-motion', still() ? 'still' : 'balanced');
+    cards.forEach(function (c) { c.end(); }); cards = [];
+    var id = q.get('id');
+    SKILLS.forEach(function (s) { if (!id || s.id === id) card(s, Number(q.get('step')) || 0); });
+    if (!id) card({ id: 'a-technique-with-no-scene-yet', name: 'Quiet lantern', steps: ['Shown when a technique has no scene of its own.'] });
+    if (!wheel) wheel = FeelingsWheel.mount(document.getElementById('wheel'), { value: q.get('value') || null, view: q.get('view') || 'wheel', onChange: function (v) { document.getElementById('out').textContent = 'The app receives: ' + v.core + ', ' + v.word; } });
+  }
+  window.preview = { cards: function () { return cards; }, wheel: function () { return wheel; } };
+  build();
+}());
+</script>
+</body>
+</html>

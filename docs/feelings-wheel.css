@@ -1,0 +1,57 @@
+/* SoulCap feelings wheel. Colours are variables; the --soul-* names are the app's to set. */
+.fw{
+  --fw-ink:var(--soul-dark-ink,#2B1A2E); --fw-ink-2:#5A4860; --fw-line:#8A7790;
+  --fw-hub:var(--soul-paper-light,#FAF8FA); --fw-gap:var(--soul-paper-light,#FAF8FA);
+  --fw-pick:var(--soul-lamp,#F6CD92); --fw-pick-ink:var(--soul-dark-ink,#2B1A2E); --fw-pick-line:#8A5320; --fw-focus:var(--soul-aubergine,#43294C);
+  --fw-0:#EBDCCB; --fw-1:#DEE0CF; --fw-2:#CFE0DF; --fw-3:#D0DBE9; --fw-4:#D7D6EC; --fw-5:#E1D4EA; --fw-6:#EED5DF; --fw-7:#EFD8D1;
+  color:var(--fw-ink);width:100%;max-width:400px;margin:0 auto;font:inherit;
+}
+.fw *,.fw *::before{box-sizing:border-box}
+.fw [hidden]{display:none!important}
+.fw-ask{margin:0 0 12px;text-align:center;font-family:var(--voice,Georgia,serif);font-size:21px;line-height:1.35;color:inherit}
+.fw-stage{position:relative;width:100%;max-width:360px;aspect-ratio:1;margin:0 auto}
+.fw-stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fw-wedge{stroke:var(--fw-gap);stroke-width:3;stroke-linejoin:round;cursor:pointer;transition:fill .3s ease}
+.fw-ring{stroke:var(--fw-gap);stroke-width:2}
+.fw-ring.is-on,.fw-wedge.is-on{fill:var(--fw-pick)!important}
+.fw-wedge.is-on{stroke:var(--fw-pick-line);stroke-width:2.5}
+.fw-hub{fill:var(--fw-hub);stroke:var(--fw-line);stroke-width:1.5}
+.fw-rib{fill:none;stroke:var(--fw-line);stroke-width:1;opacity:.45}
+.fw button{font:inherit;color:inherit;background:none;border:0;margin:0;cursor:pointer;min-width:44px;min-height:44px;-webkit-tap-highlight-color:transparent}
+.fw button:focus{outline:none}
+.fw button:focus-visible{outline:3px solid var(--fw-focus);outline-offset:1px}
+.fw-stage button{position:absolute;transform:translate(-50%,-50%);padding:4px 6px;border-radius:12px;font-size:15px;line-height:1.15;font-weight:500;white-space:nowrap;text-align:center}
+.fw-stage button[aria-pressed="true"]{color:var(--fw-pick-ink);font-weight:700}
+.fw-stage .fw-back{width:27%;height:27%;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:14px;line-height:1.1;white-space:normal}
+.fw-back span{width:min-content}
+.fw-back svg{position:static;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fw-chosen{min-height:1.5em;margin:14px 0 0;text-align:center;font-size:16px;line-height:1.5;color:var(--fw-ink)}
+.fw-view{display:flex;justify-content:center;margin-top:6px}
+.fw-view button{padding:10px 18px;border:1px solid var(--fw-line);border-radius:999px;font-size:15px;color:var(--fw-ink)}
+.fw-list{display:flex;flex-direction:column;gap:16px}
+.fw-group{border-radius:20px;padding:10px 12px 14px;color:var(--fw-ink)}
+.fw-group .fw-core{font-family:var(--voice,Georgia,serif);font-size:19px;padding:6px 10px;border-radius:12px}
+.fw-words{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.fw-words button{padding:9px 14px;border-radius:999px;border:1px solid var(--fw-line);background:var(--fw-hub);font-size:16px;line-height:1.3}
+.fw-list button[aria-pressed="true"]{background:var(--fw-pick);color:var(--fw-pick-ink);font-weight:700;box-shadow:inset 0 0 0 2px var(--fw-pick-line)}
+.fw-enter{animation:fw-in .45s ease-out both}
+@keyframes fw-in{from{opacity:0}to{opacity:1}}
+
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]) .fw{
+    --fw-ink:#F1EBF2; --fw-ink-2:#C4B5C9; --fw-line:#8B7592; --fw-hub:#1B1424; --fw-gap:var(--soul-night,#100D16); --fw-pick-line:#FFE7C2; --fw-focus:var(--soul-lamp,#F6CD92);
+    --fw-0:#5E433F; --fw-1:#51494A; --fw-2:#3E4655; --fw-3:#404568; --fw-4:#463F6B; --fw-5:#503A6B; --fw-6:#603652; --fw-7:#653C45;
+  }
+}
+:root[data-theme="dark"] .fw,:root[data-theme="night"] .fw,:root[data-theme="amoled"] .fw{
+  --fw-ink:#F1EBF2; --fw-ink-2:#C4B5C9; --fw-line:#8B7592; --fw-hub:#1B1424; --fw-gap:var(--soul-night,#100D16); --fw-pick-line:#FFE7C2; --fw-focus:var(--soul-lamp,#F6CD92);
+  --fw-0:#5E433F; --fw-1:#51494A; --fw-2:#3E4655; --fw-3:#404568; --fw-4:#463F6B; --fw-5:#503A6B; --fw-6:#603652; --fw-7:#653C45;
+}
+@media (max-width:340px){.fw-stage button{font-size:14px;padding:4px}}
+:root[data-motion="still"] .fw-enter{animation:none}
+:root[data-motion="still"] .fw-wedge{transition:none}
+@media (prefers-reduced-motion:reduce){.fw-enter{animation:none}.fw-wedge{transition:none}}
+@media (forced-colors:active){
+  .fw-stage button[aria-pressed="true"],.fw-list button[aria-pressed="true"]{outline:3px solid Highlight}
+  .fw-wedge,.fw-ring{fill:Canvas!important;stroke:CanvasText}
+}

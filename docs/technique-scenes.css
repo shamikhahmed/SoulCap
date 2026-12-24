@@ -1,0 +1,47 @@
+/* SoulCap technique scenes: one drawn scene for each guided technique.
+ * Every colour is a variable. To follow the app's design, set the --soul-*
+ * names on :root; the values here are the fallbacks.
+ */
+.ts-scene{
+  --ts-wall:var(--soul-paper,#ECE8EC);
+  --ts-floor:#DFD5E2;
+  --ts-far:#CFC1D5;
+  --ts-mid:#AD95B4;
+  --ts-near:#6A4B74;
+  --ts-deep:var(--soul-aubergine,#43294C);
+  --ts-body:#8C6D95;
+  --ts-hand:#5C3E66;
+  --ts-hand-line:#7F6089; --ts-palm:#DDC4D3; --ts-palm-line:#B494B0;
+  --ts-paper:var(--soul-paper-light,#FAF8FA);
+  --ts-paper-shade:#D8CBDD;
+  --ts-cold:#FFFFFF;
+  --ts-cold-shade:#C3BAD6;
+  --ts-water:#B9AECB;
+  --ts-lamp:var(--soul-lamp,#F6CD92);
+  --ts-lamp-core:#FFE7C2;
+  --ts-lamp-deep:#D99C5C;
+  --ts-light:#F0B565; --ts-mark:#CE8A43;
+  --ts-lemon:#F2D77C; --ts-lemon-pith:#FBF5E4;
+  --ts-red:#B4605C; --ts-blue:#6C83AC; --ts-green:#76936F; --ts-yellow:#E9BC5E; --ts-plum:#8E6399;
+  position:relative;display:block;width:100%;max-width:320px;aspect-ratio:1;margin:0 auto;
+  border-radius:36px;overflow:hidden;background:var(--ts-wall);
+  pointer-events:none;-webkit-user-select:none;user-select:none;
+}
+.ts-scene svg{display:block;width:100%;height:100%}
+.ts-scene [data-s]{fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]) .ts-scene{
+    --ts-wall:#1B1424; --ts-floor:#241A2D; --ts-far:var(--soul-dark-ink,#2B1A2E); --ts-mid:var(--soul-aubergine,#43294C);
+    --ts-near:#76557F; --ts-deep:var(--soul-night,#100D16); --ts-body:#4E3358; --ts-hand:#C3ABC4; --ts-hand-line:#94799A; --ts-palm:#C3ABC4; --ts-palm-line:#94799A;
+    --ts-paper:var(--soul-paper,#ECE8EC); --ts-paper-shade:#B6A6BC; --ts-cold:#F4F1F8; --ts-cold-shade:#A396B8; --ts-water:#5E4E78;
+    --ts-lamp-deep:#C98B50; --ts-light:#F6CD92; --ts-mark:var(--soul-lamp,#F6CD92);
+  }
+}
+:root[data-theme="dark"] .ts-scene,:root[data-theme="night"] .ts-scene,:root[data-theme="amoled"] .ts-scene{
+  --ts-wall:#1B1424; --ts-floor:#241A2D; --ts-far:var(--soul-dark-ink,#2B1A2E); --ts-mid:var(--soul-aubergine,#43294C);
+  --ts-near:#76557F; --ts-deep:var(--soul-night,#100D16); --ts-body:#4E3358; --ts-hand:#C3ABC4; --ts-hand-line:#94799A; --ts-palm:#C3ABC4; --ts-palm-line:#94799A;
+  --ts-paper:var(--soul-paper,#ECE8EC); --ts-paper-shade:#B6A6BC; --ts-cold:#F4F1F8; --ts-cold-shade:#A396B8; --ts-water:#5E4E78;
+  --ts-lamp-deep:#C98B50; --ts-light:#F6CD92; --ts-mark:var(--soul-lamp,#F6CD92);
+}
+@media (forced-colors:active){.ts-scene{forced-color-adjust:none}}
