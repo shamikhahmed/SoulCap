@@ -20,7 +20,7 @@ jobs:
   # Safety tests gate the deploy. If this job fails, nothing ships — that is the
   # whole point of it existing. See AI/Claude-Code/SoulCap-Eval-Harness.md.
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,7 +42,7 @@ jobs:
 
   # C-31: FINISH_MATRIX=1 required — do not continue-on-error.
   finish-matrix:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -71,7 +71,7 @@ jobs:
 
   build:
     needs: [test, finish-matrix]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +81,7 @@ jobs:
           path: docs
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     environment:
       name: github-pages

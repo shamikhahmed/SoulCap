@@ -1,11 +1,11 @@
 {
   "app": "SoulCap",
-  "version": "8.4.0",
+  "version": "8.5.0",
   "capturedAt": "2026-10-14T09:41:00.000Z",
   "accent": "#8b7ec8",
   "schema": 2,
   "legacyShotCount": 392,
-  "note": "v3 capture \u2014 primary surfaces \u00d7 light/dark \u00d7 iphone/ipad/mac (48). Help copy unchanged. Legacy 392 in gallery-manifest.v1.json.",
+  "note": "v3 capture — primary surfaces × light/dark × iphone/ipad/mac. Help copy unchanged.",
   "shots": [
     {
       "id": "calm-calm-demo-dark-ipad",
@@ -18,12 +18,12 @@
       "route": "/tab/calm",
       "caption": "Calm techniques.",
       "w": 2360,
-      "h": 6454
+      "h": 6416
     },
     {
       "id": "calm-runner-breathing-demo-dark-ipad",
       "group": "Calm",
-      "screen": "Runner \u00b7 Breathing",
+      "screen": "Runner · Breathing",
       "state": "demo",
       "theme": "dark",
       "device": "ipad",
@@ -31,7 +31,7 @@
       "route": "/runner/box-breathing",
       "caption": "Breathing runner.",
       "w": 2360,
-      "h": 4932
+      "h": 4822
     },
     {
       "id": "help-help-now-default-dark-ipad",
@@ -42,9 +42,9 @@
       "device": "ipad",
       "file": "dark/ipad/help--help-now--default.png",
       "route": "/help",
-      "caption": "Help now \u2014 crisis path; copy locked.",
+      "caption": "Help now — crisis path; copy locked.",
       "w": 2360,
-      "h": 4932
+      "h": 4822
     },
     {
       "id": "journal-journal-demo-dark-ipad",
@@ -57,7 +57,7 @@
       "route": "/tab/journal",
       "caption": "Journal home.",
       "w": 2360,
-      "h": 1820
+      "h": 1806
     },
     {
       "id": "map-constellation-demo-dark-ipad",
@@ -70,7 +70,7 @@
       "route": "/tab/map",
       "caption": "People constellation.",
       "w": 2360,
-      "h": 3660
+      "h": 3514
     },
     {
       "id": "me-settings-default-dark-ipad",
@@ -83,7 +83,7 @@
       "route": "/settings",
       "caption": "Settings, lock, export.",
       "w": 2360,
-      "h": 4932
+      "h": 4822
     },
     {
       "id": "now-now-demo-dark-ipad",
@@ -94,9 +94,9 @@
       "device": "ipad",
       "file": "dark/ipad/now--now--demo.png",
       "route": "/tab/now",
-      "caption": "Now \u2014 quiet arrival.",
+      "caption": "Now — quiet arrival.",
       "w": 2360,
-      "h": 1942
+      "h": 2218
     },
     {
       "id": "you-you-demo-dark-ipad",
@@ -109,7 +109,7 @@
       "route": "/tab/me",
       "caption": "You hub.",
       "w": 2360,
-      "h": 4932
+      "h": 4822
     },
     {
       "id": "calm-calm-demo-dark-iphone",
@@ -122,12 +122,12 @@
       "route": "/tab/calm",
       "caption": "Calm techniques.",
       "w": 1170,
-      "h": 10920
+      "h": 10797
     },
     {
       "id": "calm-runner-breathing-demo-dark-iphone",
       "group": "Calm",
-      "screen": "Runner \u00b7 Breathing",
+      "screen": "Runner · Breathing",
       "state": "demo",
       "theme": "dark",
       "device": "iphone",
@@ -135,7 +135,7 @@
       "route": "/runner/box-breathing",
       "caption": "Breathing runner.",
       "w": 1170,
-      "h": 8187
+      "h": 8019
     },
     {
       "id": "help-help-now-default-dark-iphone",
@@ -146,9 +146,9 @@
       "device": "iphone",
       "file": "dark/iphone/help--help-now--default.png",
       "route": "/help",
-      "caption": "Help now \u2014 crisis path; copy locked.",
+      "caption": "Help now — crisis path; copy locked.",
       "w": 1170,
-      "h": 8187
+      "h": 8019
     },
     {
       "id": "journal-journal-demo-dark-iphone",
@@ -161,7 +161,7 @@
       "route": "/tab/journal",
       "caption": "Journal home.",
       "w": 1170,
-      "h": 3069
+      "h": 3048
     },
     {
       "id": "map-constellation-demo-dark-iphone",
@@ -173,8 +173,8 @@
       "file": "dark/iphone/map--constellation--demo.png",
       "route": "/tab/map",
       "caption": "People constellation.",
-      "w": 1218,
-      "h": 5088
+      "w": 1170,
+      "h": 5181
     },
     {
       "id": "me-settings-default-dark-iphone",
@@ -187,7 +187,7 @@
       "route": "/settings",
       "caption": "Settings, lock, export.",
       "w": 1170,
-      "h": 8187
+      "h": 8019
     },
     {
       "id": "now-now-demo-dark-iphone",
@@ -198,9 +198,9 @@
       "device": "iphone",
       "file": "dark/iphone/now--now--demo.png",
       "route": "/tab/now",
-      "caption": "Now \u2014 quiet arrival.",
+      "caption": "Now — quiet arrival.",
       "w": 1170,
-      "h": 3285
+      "h": 3579
     },
     {
       "id": "you-you-demo-dark-iphone",
@@ -210,10 +210,10 @@
       "theme": "dark",
       "device": "iphone",
       "file": "dark/iphone/you--you--demo.png",
-      "route": "/",
-      "caption": "You \u00b7 Dark. Selection: tap rows / chips. State: localStorage soulcap_v1. Why: see IA-RATIONALE.md.",
-      "w": null,
-      "h": null
+      "route": "/tab/me",
+      "caption": "You hub.",
+      "w": 1170,
+      "h": 8019
     },
     {
       "id": "calm-calm-demo-dark-mac",
@@ -226,12 +226,12 @@
       "route": "/tab/calm",
       "caption": "Calm techniques.",
       "w": 2880,
-      "h": 6454
+      "h": 6416
     },
     {
       "id": "calm-runner-breathing-demo-dark-mac",
       "group": "Calm",
-      "screen": "Runner \u00b7 Breathing",
+      "screen": "Runner · Breathing",
       "state": "demo",
       "theme": "dark",
       "device": "mac",
@@ -239,7 +239,7 @@
       "route": "/runner/box-breathing",
       "caption": "Breathing runner.",
       "w": 2880,
-      "h": 4932
+      "h": 4822
     },
     {
       "id": "help-help-now-default-dark-mac",
@@ -250,9 +250,9 @@
       "device": "mac",
       "file": "dark/mac/help--help-now--default.png",
       "route": "/help",
-      "caption": "Help now \u2014 crisis path; copy locked.",
+      "caption": "Help now — crisis path; copy locked.",
       "w": 2880,
-      "h": 4932
+      "h": 4822
     },
     {
       "id": "journal-journal-demo-dark-mac",
@@ -265,7 +265,7 @@
       "route": "/tab/journal",
       "caption": "Journal home.",
       "w": 2880,
-      "h": 1820
+      "h": 1806
     },
     {
       "id": "map-constellation-demo-dark-mac",
@@ -278,7 +278,7 @@
       "route": "/tab/map",
       "caption": "People constellation.",
       "w": 2880,
-      "h": 3660
+      "h": 3514
     },
     {
       "id": "me-settings-default-dark-mac",
@@ -291,7 +291,7 @@
       "route": "/settings",
       "caption": "Settings, lock, export.",
       "w": 2880,
-      "h": 4932
+      "h": 4822
     },
     {
       "id": "now-now-demo-dark-mac",
@@ -302,9 +302,9 @@
       "device": "mac",
       "file": "dark/mac/now--now--demo.png",
       "route": "/tab/now",
-      "caption": "Now \u2014 quiet arrival.",
+      "caption": "Now — quiet arrival.",
       "w": 2880,
-      "h": 1942
+      "h": 2218
     },
     {
       "id": "you-you-demo-dark-mac",
@@ -314,10 +314,10 @@
       "theme": "dark",
       "device": "mac",
       "file": "dark/mac/you--you--demo.png",
-      "route": "/",
-      "caption": "You \u00b7 Dark. Selection: tap rows / chips. State: localStorage soulcap_v1. Why: see IA-RATIONALE.md.",
-      "w": null,
-      "h": null
+      "route": "/tab/me",
+      "caption": "You hub.",
+      "w": 2880,
+      "h": 4822
     },
     {
       "id": "calm-calm-demo-light-ipad",
@@ -330,12 +330,12 @@
       "route": "/tab/calm",
       "caption": "Calm techniques.",
       "w": 2360,
-      "h": 6454
+      "h": 6416
     },
     {
       "id": "calm-runner-breathing-demo-light-ipad",
       "group": "Calm",
-      "screen": "Runner \u00b7 Breathing",
+      "screen": "Runner · Breathing",
       "state": "demo",
       "theme": "light",
       "device": "ipad",
@@ -343,7 +343,7 @@
       "route": "/runner/box-breathing",
       "caption": "Breathing runner.",
       "w": 2360,
-      "h": 4932
+      "h": 4822
     },
     {
       "id": "help-help-now-default-light-ipad",
@@ -354,9 +354,9 @@
       "device": "ipad",
       "file": "light/ipad/help--help-now--default.png",
       "route": "/help",
-      "caption": "Help now \u2014 crisis path; copy locked.",
+      "caption": "Help now — crisis path; copy locked.",
       "w": 2360,
-      "h": 4932
+      "h": 4822
     },
     {
       "id": "journal-journal-demo-light-ipad",
@@ -369,7 +369,7 @@
       "route": "/tab/journal",
       "caption": "Journal home.",
       "w": 2360,
-      "h": 1820
+      "h": 1806
     },
     {
       "id": "map-constellation-demo-light-ipad",
@@ -382,7 +382,7 @@
       "route": "/tab/map",
       "caption": "People constellation.",
       "w": 2360,
-      "h": 3660
+      "h": 3514
     },
     {
       "id": "me-settings-default-light-ipad",
@@ -395,7 +395,7 @@
       "route": "/settings",
       "caption": "Settings, lock, export.",
       "w": 2360,
-      "h": 4932
+      "h": 4822
     },
     {
       "id": "now-now-demo-light-ipad",
@@ -406,9 +406,9 @@
       "device": "ipad",
       "file": "light/ipad/now--now--demo.png",
       "route": "/tab/now",
-      "caption": "Now \u2014 quiet arrival.",
+      "caption": "Now — quiet arrival.",
       "w": 2360,
-      "h": 1942
+      "h": 2218
     },
     {
       "id": "you-you-demo-light-ipad",
@@ -421,7 +421,7 @@
       "route": "/tab/me",
       "caption": "You hub.",
       "w": 2360,
-      "h": 4932
+      "h": 4822
     },
     {
       "id": "calm-calm-demo-light-iphone",
@@ -434,12 +434,12 @@
       "route": "/tab/calm",
       "caption": "Calm techniques.",
       "w": 1170,
-      "h": 10920
+      "h": 10797
     },
     {
       "id": "calm-runner-breathing-demo-light-iphone",
       "group": "Calm",
-      "screen": "Runner \u00b7 Breathing",
+      "screen": "Runner · Breathing",
       "state": "demo",
       "theme": "light",
       "device": "iphone",
@@ -447,7 +447,7 @@
       "route": "/runner/box-breathing",
       "caption": "Breathing runner.",
       "w": 1170,
-      "h": 8187
+      "h": 8019
     },
     {
       "id": "help-help-now-default-light-iphone",
@@ -458,9 +458,9 @@
       "device": "iphone",
       "file": "light/iphone/help--help-now--default.png",
       "route": "/help",
-      "caption": "Help now \u2014 crisis path; copy locked.",
+      "caption": "Help now — crisis path; copy locked.",
       "w": 1170,
-      "h": 8187
+      "h": 8019
     },
     {
       "id": "journal-journal-demo-light-iphone",
@@ -473,7 +473,7 @@
       "route": "/tab/journal",
       "caption": "Journal home.",
       "w": 1170,
-      "h": 3069
+      "h": 3048
     },
     {
       "id": "map-constellation-demo-light-iphone",
@@ -485,8 +485,8 @@
       "file": "light/iphone/map--constellation--demo.png",
       "route": "/tab/map",
       "caption": "People constellation.",
-      "w": 1218,
-      "h": 5088
+      "w": 1170,
+      "h": 5181
     },
     {
       "id": "me-settings-default-light-iphone",
@@ -499,7 +499,7 @@
       "route": "/settings",
       "caption": "Settings, lock, export.",
       "w": 1170,
-      "h": 8187
+      "h": 8019
     },
     {
       "id": "now-now-demo-light-iphone",
@@ -510,9 +510,9 @@
       "device": "iphone",
       "file": "light/iphone/now--now--demo.png",
       "route": "/tab/now",
-      "caption": "Now \u2014 quiet arrival.",
+      "caption": "Now — quiet arrival.",
       "w": 1170,
-      "h": 3285
+      "h": 3579
     },
     {
       "id": "you-you-demo-light-iphone",
@@ -522,10 +522,10 @@
       "theme": "light",
       "device": "iphone",
       "file": "light/iphone/you--you--demo.png",
-      "route": "/",
-      "caption": "You \u00b7 Light. Selection: tap rows / chips. State: localStorage soulcap_v1. Why: see IA-RATIONALE.md.",
-      "w": null,
-      "h": null
+      "route": "/tab/me",
+      "caption": "You hub.",
+      "w": 1170,
+      "h": 8019
     },
     {
       "id": "calm-calm-demo-light-mac",
@@ -538,12 +538,12 @@
       "route": "/tab/calm",
       "caption": "Calm techniques.",
       "w": 2880,
-      "h": 6454
+      "h": 6416
     },
     {
       "id": "calm-runner-breathing-demo-light-mac",
       "group": "Calm",
-      "screen": "Runner \u00b7 Breathing",
+      "screen": "Runner · Breathing",
       "state": "demo",
       "theme": "light",
       "device": "mac",
@@ -551,7 +551,7 @@
       "route": "/runner/box-breathing",
       "caption": "Breathing runner.",
       "w": 2880,
-      "h": 4932
+      "h": 4822
     },
     {
       "id": "help-help-now-default-light-mac",
@@ -562,9 +562,9 @@
       "device": "mac",
       "file": "light/mac/help--help-now--default.png",
       "route": "/help",
-      "caption": "Help now \u2014 crisis path; copy locked.",
+      "caption": "Help now — crisis path; copy locked.",
       "w": 2880,
-      "h": 4932
+      "h": 4822
     },
     {
       "id": "journal-journal-demo-light-mac",
@@ -577,7 +577,7 @@
       "route": "/tab/journal",
       "caption": "Journal home.",
       "w": 2880,
-      "h": 1820
+      "h": 1806
     },
     {
       "id": "map-constellation-demo-light-mac",
@@ -590,7 +590,7 @@
       "route": "/tab/map",
       "caption": "People constellation.",
       "w": 2880,
-      "h": 3660
+      "h": 3514
     },
     {
       "id": "me-settings-default-light-mac",
@@ -603,7 +603,7 @@
       "route": "/settings",
       "caption": "Settings, lock, export.",
       "w": 2880,
-      "h": 4932
+      "h": 4822
     },
     {
       "id": "now-now-demo-light-mac",
@@ -614,9 +614,9 @@
       "device": "mac",
       "file": "light/mac/now--now--demo.png",
       "route": "/tab/now",
-      "caption": "Now \u2014 quiet arrival.",
+      "caption": "Now — quiet arrival.",
       "w": 2880,
-      "h": 1942
+      "h": 2218
     },
     {
       "id": "you-you-demo-light-mac",
@@ -626,10 +626,10 @@
       "theme": "light",
       "device": "mac",
       "file": "light/mac/you--you--demo.png",
-      "route": "/",
-      "caption": "You \u00b7 Light. Selection: tap rows / chips. State: localStorage soulcap_v1. Why: see IA-RATIONALE.md.",
-      "w": null,
-      "h": null
+      "route": "/tab/me",
+      "caption": "You hub.",
+      "w": 2880,
+      "h": 4822
     }
   ]
 }

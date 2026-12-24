@@ -7,7 +7,7 @@
  *
  * Bump CACHE on every asset change or users get a stale build.
  */
-var CACHE = 'soulcap-v842';
+var CACHE = 'soulcap-v843';
 
 var ASSETS = [
   './',

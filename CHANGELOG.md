@@ -1,3 +1,8 @@
+## [8.5.1] — 2026-12-24 · One object per app
+
+- The journal cover shows its sticker, page count and button on one line.
+- On the help page the last button no longer sits on top of the text above it.
+
 ## [8.5.0] — 2026-12-24 · One object per app
 
 - Safety: techniques with a physical risk (cold water, hard effort and others) say who should skip them before they start, from every screen.

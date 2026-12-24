@@ -1,6 +1,6 @@
 # SoulCap
 
-**v8.5.0 — offline-first wellness PWA.** Quiet Depth visual identity (SPEC-v7) complete —
+**v8.5.1 — offline-first wellness PWA.** Quiet Depth visual identity (SPEC-v7) complete —
 see [`REDESIGN-DIFF.md`](REDESIGN-DIFF.md). Full-phase audit: [`AUDIT.md`](AUDIT.md) ·
 [`PERF.md`](PERF.md) · [`QA-MATRIX.md`](QA-MATRIX.md). **Not** therapy · not diagnosis · not crisis service.
 See [`SAFETY.md`](SAFETY.md).

@@ -1632,3 +1632,11 @@ hr.sep{border:none;border-top:1px solid var(--line);margin:2px 0}
 @media (prefers-reduced-motion: reduce),:root[data-motion="still"]{
   .hero-band::before{animation:none;opacity:.15}
 }
+
+/* Journal cover on the page: sticker, count and button share one line. */
+.qd-hero.journal-hero .journal-cover-card{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:16px 16px 16px 32px;min-height:96px}
+.qd-hero.journal-hero .journal-cover-card .bc-sticker{margin:0;font-size:28px}
+.qd-hero.journal-hero .journal-cover-card .bc-sub{font-size:15px;font-weight:600}
+.qd-hero.journal-hero .journal-cover-card .bc-edit{position:relative;z-index:4;top:auto;right:auto;order:3;margin-inline-start:auto;display:inline-flex;align-items:center;white-space:nowrap}
+#panicExit{box-shadow:0 -12px 0 var(--sunken)}
+#panicLinks{padding-bottom:20px}
