@@ -967,25 +967,24 @@
     }
   };
 
-  // A path that forks: one way has a first step, the other opens onto quiet water.
+  // One worry, held up to two plain things: a stair with a first step to take, or a bowl of still water to rest on.
   SCENES['worry-vs-problem'] = {
-    base: { x: 160, y: 276, fork: 0, step: 0, lake: 0, boat: 0 },
-    steps: [{}, { p: { y: 206, fork: 1 }, dur: 4 }, { p: { x: 112, y: 160, step: 1 }, dur: 6 }, { p: { x: 226, y: 142, lake: 1 }, dur: 7 }, { p: { x: 240, y: 118, lake: 1, boat: 1 }, dur: 6 }],
+    base: { x: 160, y: 176, big: 1.25, stair: 0, bowl: 0, act: 0, rest: 0 },
+    steps: [{ p: { big: 1.9 } }, { p: { y: 142, stair: 0.8, bowl: 0.8 }, dur: 5 }, { p: { x: 123, y: 150, big: 1, stair: 1, bowl: 0.3, act: 1 }, dur: 6 },
+      { p: { x: 230, y: 137, big: 1, stair: 0.3, bowl: 1, rest: 0.4 }, dur: 8 }, { p: { x: 230, y: 137, big: 1, stair: 0.12, bowl: 1, rest: 1 }, dur: 6 }],
     draw: function (pen) {
-      pen.path('M-10,96 C40,70 96,72 140,92 C190,66 260,60 340,88 L340,340 L-10,340 Z', 'far');
-      pen.path('M-10,126 C80,112 240,112 340,126 L340,340 L-10,340 Z', 'floor');
-      var lake = pen.into(function () { pen.oval(246, 124, 86, 21, 'water'); }), rings = ringSet(pen, 3, 244, 124, 0.24, 'cold');
-      pen.path('M96,340 C112,280 128,246 134,220 C132,196 104,170 72,142 L92,138 C122,156 146,172 162,186 C176,172 194,158 214,144 L238,148 C214,168 192,196 190,220 C194,246 212,280 232,340 Z', 'mid');
-      pen.line('M161,150 V128', 'near', 5); pen.path('M161,136 C140,136 138,112 148,102 C150,84 172,84 174,102 C184,112 182,136 161,136 Z', 'body');
-      var glowL = pen.pool(118, 170, 62, 44), glowR = pen.pool(202, 170, 62, 44);
-      var stairLight = pen.pool(84, 122, 84, 66), stair = pen.into(function () {
-        [[0, 64, 'body'], [1, 83, 'near'], [2, 102, 'body'], [3, 121, 'near']].forEach(function (q) { pen.box(6 + q[0] * 26, q[1], 27, 142 - q[1], 4, q[2]); });
-      }), first = pen.box(84, 121, 27, 21, 4, '~lamp');
-      var boat = pen.path('M-24,8 C-14,12 14,12 24,8 C20,22 12,25 0,25 C-12,25 -20,22 -24,8 Z', 'near'), light = pen.into(function () { pen.circle(0, 0, 46, '~light'); pen.circle(0, 0, 14, '~lamp'); });
+      pen.floor(236); var under = pen.pool(160, 244, 120, 22), i;
+      var stair = pen.into(function () { for (i = 0; i < 3; i++) pen.box(22 + i * 40, 140 + i * 32, 41, 96 - i * 32, 5, i === 1 ? 'body' : 'near'); });
+      var first = pen.box(102, 204, 41, 32, 5, '~lamp'), bowl = pen.into(function () {
+        pen.path('M164,184 C166,220 192,238 216,240 L244,240 C268,238 294,220 296,184 Z', '~near'); pen.oval(230, 184, 66, 15, 'near'); pen.oval(230, 185, 59, 11.5, 'water');
+      }), rings = ringSet(pen, 3, 230, 185, 0.19, 'cold');
+      var halo = pen.pool(0, 0, 92, 88), lamp = lantern(pen, 21, 24);
       return function (s) {
-        var p = s.p, bob = wave(s.t, 9) * 2 * p.boat; op(stair, 0.55 + 0.45 * p.step); op(first, p.step); op(stairLight, p.step * 0.9); op(lake, 0.5 + 0.5 * p.lake);
-        rings(s.t, 10, 24, 80, p.boat * 0.8 + p.lake * 0.25); op(glowL, p.fork); op(glowR, p.fork);
-        put(light, p.x, p.y + bob, lerp(1.25, 0.9, seg(276 - p.y, 0, 150))); put(boat, p.x, p.y + 4 + bob); op(boat, p.boat);
+        // Between the two it lifts over the gap, so it never passes through either.
+        var p = s.p, lift = 46 * Math.sin(clamp((p.x - 123) / 107, 0, 1) * Math.PI), y = p.y - lift + wave(s.t, 8) * (p.act ? 2 * (1 - p.act) : 2);
+        op(stair, p.stair); op(bowl, p.bowl); op(first, p.act); rings(s.t, 10, 20, 54, p.rest * 0.8);
+        put(lamp, p.x, y, p.big); put(halo, p.x, y + 27 * p.big, 0.7 + 0.5 * p.big); op(halo, 0.75 + 0.25 * p.rest);
+        put(under, p.x - 160, 0); op(under, 0.8 * (1 - Math.max(p.stair, p.bowl)));
       };
     }
   };

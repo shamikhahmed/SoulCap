@@ -1,7 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 
 /* Technique scenes and the feelings wheel, tested on their own through
- * docs/scenes-preview.html. Neither part is connected to the app here. */
+ * docs/scenes-preview.html, then connected to the app at the end. */
 
 const LONG = 90_000;
 
@@ -342,7 +342,7 @@ test.describe('Feelings wheel', () => {
         const lum = (c: number[]) => { const f = c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
         const ratio = (a: string, b: string) => { const x = lum(rgb(a)), y = lum(rgb(b)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
         const behind = (n: Element | null): string => { while (n) { const c = getComputedStyle(n).backgroundColor; if (rgb(c)[3] === 255) return c; n = n.parentElement; } return 'rgb(255,255,255)'; };
-        const size = (b: Element, where: string) => { const r = b.getBoundingClientRect(); if (r.width < 43.9 || r.height < 43.9) out.push(`${where} "${b.textContent}" is ${r.width.toFixed(0)}x${r.height.toFixed(0)}`); if (r.left < -0.5 || r.right > innerWidth + 0.5) out.push(`${where} "${b.textContent}" leaves the screen`); };
+        const size = (b: Element, where: string) => { const r = b.getBoundingClientRect(); if (r.width < 47.9 || r.height < 47.9) out.push(`${where} "${b.textContent}" is ${r.width.toFixed(0)}x${r.height.toFixed(0)}`); if (r.left < -0.5 || r.right > innerWidth + 0.5) out.push(`${where} "${b.textContent}" leaves the screen`); };
         const ink = (b: Element) => { const g = document.createRange(); g.selectNodeContents(b); return Array.from(g.getClientRects()).filter((r) => r.width > 1); };
         const text = (n: Element, bg: string, where: string) => { const c = ratio(getComputedStyle(n).color, bg); if (c < 4.5) out.push(`${where} "${n.textContent}" contrast ${c.toFixed(2)}`); };
         const level = (where: string) => {
@@ -400,6 +400,76 @@ test.describe('Kept to itself', () => {
     for (const f of ['index.html', 'app.js', 'sw.js', 'manifest.json', 'manifest.webmanifest']) {
       const r = await request.get('/' + f);
       if (r.ok()) expect(await r.text(), f).not.toContain('scenes-preview');
+    }
+  });
+});
+
+test.describe('Connected to the app', () => {
+  test.beforeEach(async ({ page }) => {
+    await countWork(page);
+    await page.goto('/?demo=1', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => (window as any).__APP_READY__ === true && !!(window as any).__soulcap, null, { timeout: 30000 });
+    await page.evaluate(() => document.getElementById('splash')?.remove());
+  });
+
+  test('a technique shows its scene, follows the steps, and closing removes it', async ({ page }) => {
+    await page.evaluate(() => (window as any).__soulcap.startSkill('feet-floor', true));
+    const scene = page.locator('#runner .ts-scene');
+    await expect(scene).toHaveAttribute('data-scene', 'feet-floor');
+    await expect(scene).toHaveAttribute('data-step', '0');
+    await page.locator('#runActions').getByRole('button', { name: 'Next' }).click();
+    await expect(scene).toHaveAttribute('data-step', '1');
+    // The step survives a change of pace, and there is still only one scene.
+    await page.locator('#runActions').getByRole('button', { name: 'Brisk' }).click();
+    await expect(scene).toHaveCount(1);
+    await expect(scene).toHaveAttribute('data-step', '1');
+    await page.locator('#runActions').getByRole('button', { name: /Stop/ }).click();
+    await expect(scene).toHaveCount(0);
+  });
+
+  test('no words sit on the moving picture', async ({ page }) => {
+    await page.evaluate(() => (window as any).__soulcap.startSkill('feet-floor', true));
+    await expect(page.locator('#runOrbCount')).toHaveText(/\d/);
+    await expect(async () => {
+      const r = await page.evaluate(() => {
+        const b = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+        return { scene: b('#runner .ts-scene').bottom, count: b('#runOrbCount').top, countEnd: b('#runOrbCount').bottom, text: b('#runText').top };
+      });
+      expect(r.count).toBeGreaterThanOrEqual(r.scene);
+      expect(r.text).toBeGreaterThanOrEqual(r.countEnd - 1);
+    }).toPass({ timeout: 5000 });
+  });
+
+  test('paced breathing leads the scene, and pause holds it', async ({ page }) => {
+    await page.evaluate(() => (window as any).__soulcap.startSkill('box-breathing', true));
+    await page.locator('#runActions').getByRole('button', { name: 'Begin' }).click();
+    const scene = page.locator('#runner .ts-scene');
+    await expect(scene).toHaveAttribute('data-phase', 'in');
+    await page.locator('#runActions').getByRole('button', { name: 'Pause' }).click();
+    const held = await scene.innerHTML();
+    await page.waitForTimeout(400);
+    expect(await scene.innerHTML()).toBe(held);
+    await page.locator('#runActions').getByRole('button', { name: 'Resume' }).click();
+    await expect.poll(() => scene.innerHTML()).not.toBe(held);
+    await expect(scene).toHaveAttribute('data-phase', 'hold', { timeout: 9000 });
+    await page.locator('#runActions').getByRole('button', { name: 'End' }).click();
+    await expect(scene).toHaveCount(0);
+  });
+
+  test('a note from the wheel is saved in the same shape as before', async ({ page }) => {
+    await page.evaluate(() => (window as any).__soulcap.galleryOpen('emotion'));
+    await page.locator('.fw-stage').getByRole('button', { name: 'Fear' }).click();
+    await page.locator('.fw-stage').getByRole('button', { name: 'on edge' }).click();
+    await page.getByRole('button', { name: 'Keep this note' }).click();
+    const note = await page.evaluate(() => (window as any).__soulcap.getState().emotionNotes.slice(-1)[0]);
+    expect(note).toEqual({ t: expect.any(Number), core: 'Fear', word: 'on edge', note: '', suds: null });
+  });
+
+  test('both parts are kept for offline use', async ({ request }) => {
+    const sw = await (await request.get('/sw.js')).text();
+    for (const f of ['technique-scenes.js', 'technique-scenes.css', 'feelings-wheel.js', 'feelings-wheel.css']) {
+      expect(sw).toContain(`'${f}'`);
+      expect((await request.get('/' + f)).ok()).toBe(true);
     }
   });
 });

@@ -2696,6 +2696,23 @@
    * Branches: paced breathing (Apple-Watch style) when technique has `pattern`,
    * or step walk-through. Speaks + paces the whole technique. */
   var runState = null;
+  var runScene = null;
+  function dropScene() {
+    if (runScene) runScene.destroy();
+    runScene = null;
+    var old = $('.run-scene');
+    if (old) old.parentNode.removeChild(old);
+  }
+  // The picture takes the orb's place. The countdown moves below it, so no text sits on a moving picture.
+  function mountScene(s) {
+    dropScene();
+    var hold = $('.run-orb-hold'), box = el('div', { class: 'run-scene', style: 'width:min(100%,28vh);flex:none' });
+    hold.style.display = 'none';
+    hold.parentNode.insertBefore(box, hold);
+    hold.parentNode.insertBefore($('#runOrbCount'), $('#runText'));
+    $('#runOrbCount').style.cssText = 'font-size:28px;line-height:1;margin:-8px 0';
+    runScene = TechniqueScene.mount(box, s.id, { pace: paceMult(), reducedMotion: effectiveMotion() === 'still' });
+  }
 
   function openRunnerShell() {
     $('#runner').classList.add('on'); $('#runner').setAttribute('aria-hidden', 'false');
@@ -2705,6 +2722,7 @@
     if (runState) { clearTimeout(runState.timer); clearInterval(runState.ticker); }
     $('#runner').classList.remove('on'); $('#runner').setAttribute('aria-hidden', 'true');
     document.body.style.overflow = ''; runState = null; hushVoice();
+    dropScene();
     destroyOrb('run');
     var hold = $('.run-orb-hold');
     if (hold) { hold.classList.remove('has-webgl-orb'); hold.classList.remove('session-settle'); }
@@ -2745,6 +2763,7 @@
     clearTimeout(runState && runState.timer); clearInterval(runState && runState.ticker);
     hushVoice();
     $('#runStep').textContent = s.name + ' · done';
+    if (runScene) runScene.setStep(s.steps.length - 1);
     $('#runGuide').style.display = 'none';
     var prog = $('#runProgress'); clear(prog);
     $('#runOrb').classList.remove('paced'); $('#runOrb').style.transition = 'transform 1s var(--ease-soft)';
@@ -2765,6 +2784,7 @@
     rebuildStage(); // setup mode may have replaced the stage; restore canonical orb
     runState = { skill: s, i: 0, guide: true, timer: null, ticker: null };
     $('#runOrb').classList.remove('paced'); $('#runOrb').style.transition = '';
+    mountScene(s);
     renderSteps();
   }
   // Generous, readable pacing — long enough for someone reading in a second
@@ -2778,6 +2798,7 @@
     var prog = $('#runProgress'); clear(prog);
     s.steps.forEach(function (_, i) { prog.appendChild(el('i', { class: i <= runState.i ? 'on' : '' })); });
     setPhaseLabel($('#runText'), s.steps[runState.i]);
+    if (runScene) runScene.setStep(runState.i);
     $('#runMeta').textContent = 'Step ' + (runState.i + 1) + ' of ' + s.steps.length;
     var why = $('#runWhy'); why.textContent = runState.i === 0 ? s.mechanism : '';
     why.style.display = runState.i === 0 ? '' : 'none';
@@ -2808,7 +2829,7 @@
 
     var actions = $('#runActions'); clear(actions);
     actions.appendChild(paceControlRow(function () {
-      clearTimeout(runState.timer); clearInterval(runState.ticker); renderSteps();
+      clearTimeout(runState.timer); clearInterval(runState.ticker); mountScene(s); renderSteps();
     }));
     actions.appendChild(el('button', { class: 'btn', text: runState.i === s.steps.length - 1 ? 'Finish' : 'Next',
       onclick: function () { clearTimeout(runState.timer); clearInterval(runState.ticker); runState.i++; renderSteps(); } }));
@@ -2873,6 +2894,7 @@
   }
   // Setup replaced the stage's inner nodes; rebuild the canonical orb markup.
   function rebuildStage() {
+    dropScene();
     destroyOrb('run');
     var stage = $('.run-stage'); clear(stage);
     stage.appendChild(el('div', { class: 'run-orb-hold' }, [
@@ -2891,7 +2913,7 @@
     var orb = $('#runOrb'), ring = $('#runOrbRing');
     orb.classList.add('paced'); ring.classList.add('paced');
     $('#runGuide').style.display = 'none';
-    mountOrb('run', '.run-orb-hold', '#runOrb');
+    mountScene(s);
 
     function totalRemaining() {
       var per = cycleSecs(s) * paceMult();
@@ -2905,6 +2927,7 @@
       var ph = phases[runState.pi];
       var dur = ph.secs * paceMult() * 1000;
       setPhaseLabel($('#runText'), ph.label);
+      if (runScene) runScene.setPhase(ph.label, dur / 1000);
       $('#runMeta').textContent = 'Breath ' + (runState.bi + 1) + ' of ' + runState.breaths + ' · ' + fmtTime(totalRemaining()) + ' left';
       orb.style.transition = 'transform ' + dur + 'ms var(--ease-soft)';
       ring.style.transition = 'transform ' + dur + 'ms var(--ease-soft)';
@@ -2930,12 +2953,14 @@
       runPhase();
     }
     function pause() {
+      if (runScene) runScene.pause();
       runState.paused = true; clearTimeout(runState.timer); clearInterval(runState.ticker);
       runState.remaining = runState.phaseEnd - Date.now(); hushVoice();
       var c = getComputedStyle(orb).transform; orb.style.transition = 'none'; orb.style.transform = c;
       drawRunActions();
     }
     function resume() {
+      if (runScene) runScene.resume();
       runState.paused = false;
       var ph = phases[runState.pi], dur = Math.max(200, runState.remaining || 1);
       orb.style.transition = 'transform ' + dur + 'ms var(--ease-soft)'; orb.style.transform = 'scale(' + ph.scale + ')';
@@ -6010,35 +6035,14 @@
         p.appendChild(el('p', { class: 'p-sm', text: EMOTION_UI.intro }));
         p.appendChild(el('p', { class: 'reason', text: EMOTION_UI.notDiagnosis }));
         var picked = { core: '', word: '' };
-        var refineWrap = el('div', { class: 'stack' });
         var note = el('textarea', { rows: 2, maxlength: 200, placeholder: EMOTION_UI.notePlaceholder, 'aria-label': EMOTION_UI.notePlaceholder });
         wireSafetyText(note, null);
-        p.appendChild(el('p', { class: 'lab', text: EMOTION_UI.corePrompt }));
-        var coreChips = el('div', { class: 'chips' });
-        EMOTION_WHEEL.forEach(function (grp) {
-          coreChips.appendChild(el('button', {
-            class: 'chip', type: 'button', text: grp.core,
-            onclick: function () {
-              picked.core = grp.core; picked.word = grp.core;
-              Array.prototype.forEach.call(coreChips.children, function (c) { c.setAttribute('aria-pressed', c.textContent === grp.core ? 'true' : 'false'); });
-              clear(refineWrap);
-              refineWrap.appendChild(el('p', { class: 'lab', text: EMOTION_UI.refinePrompt }));
-              var wordChips = el('div', { class: 'chips' });
-              grp.words.forEach(function (w) {
-                wordChips.appendChild(el('button', {
-                  class: 'chip', type: 'button', text: w,
-                  onclick: function () {
-                    picked.word = w;
-                    Array.prototype.forEach.call(wordChips.children, function (c) { c.setAttribute('aria-pressed', c.textContent === w ? 'true' : 'false'); });
-                  }
-                }));
-              });
-              refineWrap.appendChild(wordChips);
-            }
-          }));
+        var wheelBox = el('div', {});
+        p.appendChild(wheelBox);
+        FeelingsWheel.mount(wheelBox, {
+          labels: { broad: EMOTION_UI.corePrompt, closer: EMOTION_UI.refinePrompt },
+          onChange: function (v) { picked.core = v.core; picked.word = v.word; haptic('tick'); }
         });
-        p.appendChild(coreChips);
-        p.appendChild(refineWrap);
         p.appendChild(el('p', { class: 'lab', text: EMOTION_UI.notePlaceholder }));
         p.appendChild(note);
         var suds = { n: null };

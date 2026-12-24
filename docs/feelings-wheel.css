@@ -17,7 +17,7 @@
 .fw-wedge.is-on{stroke:var(--fw-pick-line);stroke-width:2.5}
 .fw-hub{fill:var(--fw-hub);stroke:var(--fw-line);stroke-width:1.5}
 .fw-rib{fill:none;stroke:var(--fw-line);stroke-width:1;opacity:.45}
-.fw button{font:inherit;color:inherit;background:none;border:0;margin:0;cursor:pointer;min-width:44px;min-height:44px;-webkit-tap-highlight-color:transparent}
+.fw button{font:inherit;color:inherit;background:none;border:0;margin:0;cursor:pointer;min-width:48px;min-height:48px;-webkit-tap-highlight-color:transparent}
 .fw button:focus{outline:none}
 .fw button:focus-visible{outline:3px solid var(--fw-focus);outline-offset:1px}
 .fw-stage button{position:absolute;transform:translate(-50%,-50%);padding:4px 6px;border-radius:12px;font-size:15px;line-height:1.15;font-weight:500;white-space:nowrap;text-align:center}
