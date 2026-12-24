@@ -7,7 +7,7 @@
  *
  * Bump CACHE on every asset change or users get a stale build.
  */
-var CACHE = 'soulcap-v841';
+var CACHE = 'soulcap-v842';
 
 var ASSETS = [
   './',
@@ -16,6 +16,9 @@ var ASSETS = [
   'brand.css',
   'cap-motion-tokens.css',
   'app.css',
+  'cap-poster.css',
+  'assets/welcome.webp',
+  'assets/scene.webp',
   'brand-palette.js',
   'data.js',
   'app.js',

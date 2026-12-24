@@ -10,7 +10,7 @@
  * Card fields
  *   mechanism        why it works, in one plain sentence — this is the documentation
  *   indication       states it suits
- *   contraindication when NOT to offer it (filtered out before ranking, never ranked down)
+ *   contraindication when NOT to use it (shown before the technique can start)
  *   needs            what must be to hand: 'none' | 'water' | 'cold' | 'sour' | 'space' | 'quiet'
  *   discreet         true if it can be done unseen in public
  *   capacity         'low' works mid-panic | 'medium' needs some reserve | 'any'
@@ -610,7 +610,7 @@ var SCREENER_UI = {
   resultTitle:'Your reflection',
   resultLead:'Looking at the last two weeks together, this check lands with ',
   resultMid:'. That is not a diagnosis — only a professional can give one — and SoulCap never grades how “bad” you are. If it feels heavy, talking with someone you trust or a professional is often wise. Here are some things that may help in the meantime.',
-  topBandNudge:'This range is often a signal to seek professional support soon, alongside anything that helps day to day.',
+  topBandNudge:'Scores in this range are usually worth talking through with a doctor or mental health professional, alongside anything that helps day to day.',
   notDiagnosis:'Not a diagnosis.',
   lowConfidence:'Stored as a low-confidence local signal — never a label like a diagnosis.',
   clear:'Clear this signal',
@@ -1088,8 +1088,8 @@ var SKILLS = [
   { id:'physiological-sigh', name:'Physiological sigh', domain:'breath', family:'autonomic',
     mins:2, capacity:'low', needs:'none', discreet:true,
     indication:['panic','wired','acute','anxiety'], contraindication:[],
-    mechanism:'A second short inhale reopens collapsed air sacs, and the long exhale slows the heart through the vagus nerve. It is the fastest voluntary way down from peak arousal.',
-    blurb:'Two inhales, one long exhale. The quickest way down.',
+    mechanism:'A second short inhale reopens collapsed air sacs, and the long exhale slows the heart through the vagus nerve. In one trial, five minutes a day for a month improved mood.',
+    blurb:'Two inhales, one long exhale. Easy to do anywhere.',
     steps:['Breathe in through your nose.','Now a second, shorter sniff on top. Fill the last bit.','Long, slow breath out through your mouth. Let it all go.','Again — twice in, once long out.','Three more. Then just breathe normally.'],
     // Paced breathing: the runner drives a synced orb + voice through these phases.
     pattern:{ defaultBreaths:6, phases:[
@@ -1111,15 +1111,15 @@ var SKILLS = [
       { label:'Breathe out through your mouth', secs:4, scale:0.55 },
       { label:'Hold, empty', secs:4, scale:0.55 }
     ]},
-    source:'Paced breathing — WHO mhGAP self-help materials' },
+    source:'Paced breathing — general relaxation practice' },
 
   { id:'four-seven-eight', name:'4-7-8 breathing', domain:'breath', family:'autonomic',
     mins:4, capacity:'low', needs:'none', discreet:true,
     indication:['sleep','wired','anxiety'], contraindication:[],
     mechanism:'A much longer exhale than inhale maximises the vagal braking effect on heart rate. Good for winding down rather than for peak panic.',
     blurb:'Long exhales. Best for settling toward sleep.',
-    steps:['In through your nose for four.','Hold for seven. If seven is too long, shorten everything but keep the ratio.','Out through your mouth for eight, slowly.','That is one round. Do four.','Stop if you feel lightheaded — that is normal and it passes.'],
-    pattern:{ defaultBreaths:6, phases:[
+    steps:['In through your nose for four.','Hold for seven. If seven is too long, shorten everything but keep the ratio.','Out through your mouth for eight, slowly.','That is one round. Do four.','If you feel lightheaded, stop and breathe normally.'],
+    pattern:{ defaultBreaths:4, breathOptions:[2,4,8], phases:[
       { label:'Breathe in through your nose', secs:4, scale:1 },
       { label:'Hold', secs:7, scale:1 },
       { label:'Breathe out through your mouth', secs:8, scale:0.5 }

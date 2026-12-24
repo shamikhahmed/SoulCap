@@ -89,7 +89,7 @@ Historical releases remain available through Git history, not as publicly served
 
 ## Safety rails (v0.5)
 
-- 37 techniques, each carrying its contraindications; the Calm filter removes contraindicated cards rather than ranking them down.
+- 37 techniques, each carrying its contraindications; a technique with a physical risk (heart, circulation, injury, eating disorder, self-harm history, dental) always shows who should skip it before it can start, from every screen. Nothing is filtered by health condition, because the app does not ask about one.
 - Keyword tier gate (0–3) ported from Nest `SafetyGateService` into `docs/app.js`, so the
   same kernel runs offline. **The two lists must be kept in sync manually until the shared
   engine package exists.**

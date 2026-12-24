@@ -1,3 +1,19 @@
+## [8.5.0] — 2026-12-24 · One object per app
+
+- Safety: techniques with a physical risk (cold water, hard effort and others) say who should skip them before they start, from every screen.
+- PHQ-9 questions 8 and 9 use the published wording. Support is suggested from a score of 10 in both checks, not only in the top band.
+- Palpitations and breathlessness pages list more warning signs. Breathing into a cupped hand is no longer suggested.
+- 4-7-8 breathing starts at 4 rounds and offers at most 8.
+- New splash and welcome screens built around a paper lantern, modelled and rendered for this app in Blender.
+- The Now screen opens with the lantern, and the question sits below it.
+- Checked at phone, short phone, tablet and computer sizes, in light and dark.
+
+## [Unreleased] — One set of map controls (2026-12-24)
+
+- The Constellation had every control twice: once floating on top of the legend and once below it. The floating set is gone, so the legend can be read.
+- "Add someone" is the main button, directly under the map.
+- The map always fits its card. Names and the outer ring were cut on phones.
+
 ## Gallery regen — 2026-11-26 (Wave 2)
 
 - Real Playwright capture (`npm run gallery`) — mobile + desktop; **392** shots; `gallery-manifest.v1.json` `generated` **2026-11-25T20:26:08.160Z**.

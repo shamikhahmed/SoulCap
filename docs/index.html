@@ -35,6 +35,8 @@ else{document.documentElement.setAttribute('lang','en');document.documentElement
 <link rel="stylesheet" href="brand.css"/>
 <link rel="stylesheet" href="app.css"/>
 <link rel="stylesheet" href="ios-tokens.css"/>
+<link rel="preload" as="image" href="assets/welcome.webp" type="image/webp" fetchpriority="high">
+<link rel="stylesheet" href="cap-poster.css">
 </head>
 <body data-cap-app="1">
 
@@ -72,10 +74,13 @@ else{document.documentElement.setAttribute('lang','en');document.documentElement
 </script>
 
 <!-- ── Splash ────────────────────────────────────────────────── -->
-<div id="splash" class="splash-qd" aria-hidden="true">
-  <div class="splash-living" aria-hidden="true"></div>
-  <p class="splash-word">SoulCap</p>
-</div>
+<div id="splash" aria-hidden="true" class="cap-poster cap-poster--fixed cap-poster--splash">
+    <img class="cap-poster__art" src="assets/welcome.webp" alt="" width="900" height="1440">
+    <div class="cap-poster__copy">
+      <p class="cap-poster__line">SoulCap</p>
+      <p class="cap-poster__sub">A quiet place</p>
+    </div>
+  </div>
 
 <div id="app">
 

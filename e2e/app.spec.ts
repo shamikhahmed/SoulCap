@@ -1121,6 +1121,16 @@ test.describe('Skills', () => {
     });
   });
 
+  test('a technique with a physical risk says who should skip it before it starts', async ({ page }) => {
+    await seedDemo(page);
+    await page.evaluate(() => (window as any).__soulcap.startSkill('cold-water'));
+    await expect(page.locator('#runner.on')).toHaveCount(0);
+    await expect(page.getByText('Not for everyone.')).toBeVisible();
+    await expect(page.getByText(/heart condition/)).toBeVisible();
+    await page.getByRole('button', { name: 'Begin', exact: true }).last().click();
+    await expect(page.locator('#runner.on')).toBeVisible();
+  });
+
   test('step duration at Steady is at least 9 seconds', async ({ page }) => {
     test.setTimeout(60000);
     await seedDemo(page);
@@ -1729,7 +1739,8 @@ test.describe('Accessibility', () => {
     // Phone bottom tabs stay caption-sized; ≥900px sidebar uses readable 15px labels (SOUL-P1-01).
     if (sizes.width >= 900) expect(sizes.tab).toBeLessThanOrEqual(16);
     else expect(sizes.tab).toBeLessThanOrEqual(12);
-    expect(sizes.eyebrow).toBeLessThanOrEqual(13);
+    // Sentence-case section labels sit at 15px: smaller than body text, never shouting capitals.
+    expect(sizes.eyebrow).toBeLessThanOrEqual(15);
     expect(sizes.tabTarget).toBeGreaterThanOrEqual(48);
   });
 
@@ -2794,30 +2805,28 @@ test.describe('Phase J — final QA stress', () => {
 });
 
 test.describe('Quiet Depth V1 — splash', () => {
-  test('splash is living light + wordmark only (no mark/tag)', async ({ page }) => {
+  test('splash is the lamp + wordmark only (no mark/tag)', async ({ page }) => {
     await page.goto('/');
     await page.waitForFunction(() => !!(window as any).__soulcap);
     // Structure must exist even after auto-dismiss adds .gone
-    await expect(page.locator('#splash .splash-living')).toHaveCount(1);
-    await expect(page.locator('#splash .splash-word')).toHaveText('SoulCap');
+    await expect(page.locator('#splash.cap-poster')).toHaveCount(1);
+    await expect(page.locator('#splash')).toContainText('SoulCap');
     await expect(page.locator('#splash .mark')).toHaveCount(0);
     await expect(page.locator('#splash .tag')).toHaveCount(0);
-    await expect(page.locator('#splash img')).toHaveCount(0);
     const bg = await page.locator('#splash').evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(bg).not.toMatch(/rgb\(\s*245,\s*243,\s*248\s*\)/);
   });
 });
 
 test.describe('Quiet Depth V2 — welcome/onboarding', () => {
-  test('welcome uses full-bleed Quiet Depth shell not mark-centered hero card', async ({ page }) => {
+  test('welcome fills the screen with the lamp, one promise and two choices', async ({ page }) => {
     await page.goto('/');
     await page.waitForFunction(() => !!(window as any).__soulcap);
     await page.evaluate(() => document.getElementById('splash')?.classList.add('gone'));
     const welcome = page.locator('#view-welcome');
-    await expect(welcome).toHaveClass(/view-qd/);
-    await expect(welcome.locator('.living-field')).toHaveCount(1);
-    await expect(welcome.locator('.qd-prompt')).toBeVisible();
-    await expect(welcome.locator('.qd-thumb')).toBeVisible();
+    await expect(welcome.locator('.cap-poster__art')).toBeVisible();
+    await expect(welcome.locator('h1.cap-poster__line')).toBeVisible();
+    await expect(welcome.locator('.help-btn')).toBeVisible();
     await expect(welcome.locator('.welcome-mark')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Begin' })).toBeVisible();
   });

@@ -2482,7 +2482,7 @@
       p.appendChild(el('h2', { class: 'h-sec', text: SCREENER_UI.resultTitle }));
       p.appendChild(el('p', { class: 'p', text: SCREENER_UI.resultLead + result.bandLabel + SCREENER_UI.resultMid }));
       p.appendChild(el('div', { class: 'notice', text: SCREENER_UI.notDiagnosis + ' ' + SCREENER_UI.lowConfidence }));
-      if (result.band === screener.topBand) {
+      if (result.score >= 10) {
         p.appendChild(el('div', { class: 'redflag redflag-seeDoctor', role: 'region', 'aria-label': SCREENER_UI.topBandNudge }, [
           el('p', { class: 'redflag-title', text: 'Professional support' }),
           el('p', { class: 'redflag-body', text: SCREENER_UI.topBandNudge })
@@ -2724,9 +2724,14 @@
     else if (helpful === null) msg = SESSION_UI.enoughSkip;
     toast(msg);
   }
-  function startSkill(id) {
+  var PHYSICAL_RISKS = ['heart condition', 'circulation problems', 'eating disorder', 'self-harm history', 'recent injury', 'injury', 'dental problems'];
+
+  function startSkill(id, noticeSeen) {
     var s = SKILLS.filter(function (x) { return x.id === id; })[0];
     if (!s) return;
+    // Physical risks are shown first, whichever button they started from.
+    // 'acute', 'panic' and similar only steer suggestions; they are not a reason to interrupt.
+    if (!noticeSeen && s.contraindication.some(function (c) { return PHYSICAL_RISKS.indexOf(c) !== -1; })) { skillSheet(s.id); return; }
     // If the user told Calm they're around people, start silent. Otherwise follow
     // their global voice setting. The speaker toggle can flip it either way.
     sessionMute = (calm.seen === true);
@@ -2839,7 +2844,7 @@
     stage.appendChild(el('p', { class: 'bs-title', text: 'Set your breaths' }));
     stage.appendChild(el('p', { class: 'bs-sub', text: 'In through the nose, out through the mouth. Pick how many rounds, and how slow.' }));
 
-    var breathOpts = [Math.max(4, s.pattern.defaultBreaths - 3), s.pattern.defaultBreaths, s.pattern.defaultBreaths + 6];
+    var breathOpts = s.pattern.breathOptions || [Math.max(4, s.pattern.defaultBreaths - 3), s.pattern.defaultBreaths, s.pattern.defaultBreaths + 6];
     var est = el('p', { class: 'bs-est' });
     function refreshEst() {
       var total = runState.breaths * cycleSecs(s) * paceMult();
@@ -3278,7 +3283,7 @@
             '<b>Gentle note.</b> Techniques that turn attention inward can stir things up if your past has been hard. Stop any time, and keep something grounding nearby.' }));
         }
         p.appendChild(el('p', { class: 'p-sm', text: 'Source: ' + s.source }));
-        p.appendChild(el('button', { class: 'btn', text: 'Begin', onclick: function () { closeSubview(); startSkill(s.id); } }));
+        p.appendChild(el('button', { class: 'btn', text: 'Begin', onclick: function () { closeSubview(); startSkill(s.id, true); } }));
         var fav = state.favourites.indexOf(s.id) !== -1;
         p.appendChild(el('button', { class: 'btn ghost', text: fav ? 'Saved — remove' : 'Save to my shortlist',
           onclick: function () {
@@ -5167,28 +5172,20 @@
       stage.appendChild(el('div', { class: 'living-field map-living', 'aria-hidden': 'true' }));
       var wrap = el('div', { class: 'map-wrap map-edge' });
       wrap.appendChild(el('div', { html: '<svg id="map" viewBox="0 0 400 400" role="img" aria-label="Your constellation"></svg>' }));
-      var pills = el('div', { class: 'map-pills', role: 'toolbar', 'aria-label': 'Map controls' });
-      pills.appendChild(el('button', { class: 'glass-pill', type: 'button', 'aria-label': 'Quick add person', text: '＋', onclick: addPersonSheet }));
-      pills.appendChild(el('button', { class: 'glass-pill', type: 'button', text: 'Rings ' + state.rings, onclick: function () {
-        var next = state.rings >= 7 ? 3 : state.rings + 1;
-        if (!setRingCount(next)) return;
-        buzz(8); render();
-      } }));
-      pills.appendChild(el('button', { class: 'glass-pill', type: 'button', text: 'Name rings', onclick: ringNameSheet }));
-      wrap.appendChild(pills);
       var legend = el('div', { class: 'legend' });
       RELATIONSHIP_TYPES.forEach(function (t) { if (state.people.some(function (p) { return p.type === t.code; })) legend.appendChild(el('span', { html: '<i style="background:var(' + t.cssVar + ')"></i>' + t.label })); });
       if (state.people.some(function (p) { return p.hard; })) legend.appendChild(el('span', { html: '<i style="border:1.5px dashed var(--ink-3)"></i>Hard right now' }));
       wrap.appendChild(legend);
       stage.appendChild(wrap);
       v.appendChild(stage);
+      v.appendChild(el('button', { class: 'btn', text: 'Add someone', onclick: addPersonSheet }));
+      v.appendChild(el('p', { class: 'section-label map-ring-label', text: 'How many rings' }));
       v.appendChild(el('div', { class: 'chips map-ring-chips', role: 'group', 'aria-label': 'Ring count' }, [3, 4, 5, 6, 7].map(function (n) {
         return el('button', { class: 'chip', 'aria-pressed': state.rings === n ? 'true' : 'false', text: '' + n, onclick: function () {
           if (!setRingCount(n)) return;
           buzz(8); render();
         } });
       })));
-      v.appendChild(el('button', { class: 'btn ghost', text: 'Add someone', onclick: addPersonSheet }));
       v.appendChild(el('button', { class: 'btn ghost', text: 'Name the rings', onclick: ringNameSheet }));
       var peopleList = el('div', { class: 'qd-ruled map-people' });
       peopleList.appendChild(el('p', { class: 'section-label', text: 'People' }));
@@ -6558,16 +6555,15 @@
   function renderWelcome() {
     var v = $('#view-welcome'); clear(v);
     v.className = 'view view-qd';
-    v.appendChild(el('div', { class: 'living-field', 'aria-hidden': 'true' }));
-    v.appendChild(el('div', { class: 'qd-head welcome-head' }, [
-      el('img', { class: 'qd-mark', src: 'icons/mark.svg', alt: '', width: '48', height: '48' }),
-      el('h1', { class: 'qd-prompt type-display', text: tUi('welcome', 'title', { title: 'A quiet place to steady yourself.' }) }),
-      el('p', { class: 'qd-lede p-voice', text: tUi('welcome', 'subtitle', { subtitle: 'Techniques that work in a few minutes. A private journal. A map of the people around you. Everything stays on your phone.' }) }),
-      el('p', { class: 'qd-lede qd-tagline', text: tUi('welcome', 'tagline', { tagline: 'Not therapy. Not a crisis service. Just something that helps.' }) })
-    ]));
-    v.appendChild(el('div', { class: 'qd-thumb' }, [
-      el('button', { class: 'btn', text: tUi('welcome', 'begin', { begin: 'Begin' }), onclick: function () { state.welcomed = true; save(); render(); } }),
-      el('button', { class: 'help-btn qd-help', text: t('helpNow'), onclick: openPanic })
+    v.appendChild(el('div', { class: 'cap-poster cap-poster--page' }, [
+      el('img', { class: 'cap-poster__art', src: 'assets/welcome.webp', alt: '', width: '900', height: '1440' }),
+      el('div', { class: 'cap-poster__copy' }, [
+        el('h1', { class: 'cap-poster__line', text: tUi('welcome', 'title', { title: 'A quiet place to steady yourself.' }) }),
+        el('p', { class: 'cap-poster__sub', text: tUi('welcome', 'subtitle', { subtitle: 'Techniques that work in a few minutes. A private journal. A map of the people around you. Everything stays on your phone.' }) }),
+        el('p', { class: 'cap-poster__sub', text: tUi('welcome', 'tagline', { tagline: 'Not therapy. Not a crisis service. Just something that helps.' }) }),
+        el('button', { class: 'cap-poster__go', text: tUi('welcome', 'begin', { begin: 'Begin' }), onclick: function () { state.welcomed = true; save(); render(); } }),
+        el('button', { class: 'cap-poster__alt help-btn', text: t('helpNow'), onclick: openPanic })
+      ])
     ]));
   }
   var obStep = 0;
