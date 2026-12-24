@@ -23,8 +23,8 @@ img{display:block;max-width:100%}
 .feat{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,6vw,110px);align-items:center;padding-block:0}
 .feat__txt p{font-size:clamp(19px,1.7vw,27px);line-height:1.45;color:var(--dim);margin-top:22px;max-width:24em;text-wrap:pretty}
 .feat--flip .feat__txt{order:2}
-.feat__pic{position:relative;height:100vh;height:100svh;display:flex;justify-content:center;align-items:center;gap:36px}
-.phone{flex:none;height:min(84%,780px);aspect-ratio:390/844;border-radius:46px;overflow:hidden;background:#000;border:8px solid #0c0c0d;box-shadow:0 0 0 1.5px rgb(140 140 145/.55),0 40px 80px -30px rgb(0 0 0/.55)}
+.feat__pic{position:relative;height:100vh;height:100svh;display:flex;justify-content:center;align-items:center;gap:28px}
+.phone{flex:none;height:min(80%,720px);aspect-ratio:390/844;border-radius:46px;overflow:hidden;background:#000;border:8px solid #0c0c0d;box-shadow:0 0 0 1.5px rgb(140 140 145/.55),0 40px 80px -30px rgb(0 0 0/.55)}
 .phone img{width:100%;height:100%;object-fit:cover;object-position:0 0}
 .phone--back{margin-top:12vh}
 .wide{justify-items:center;text-align:center;gap:44px;align-content:end;padding-bottom:0}
@@ -32,9 +32,9 @@ img{display:block;max-width:100%}
 .mac img{width:100%}
 .keep{gap:56px}
 .keep__cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px)}
-.keep__cols p{color:var(--dim)}.keep__cols p+p{margin-top:12px}.keep__cols b{color:var(--ink);font-weight:600}
-.end{align-content:space-between;gap:28px}
-.end>div{align-self:center}
+.keep__cols p{color:var(--dim);font-size:clamp(18px,1.4vw,22px)}.keep__cols p+p{margin-top:12px}.keep__cols b{color:var(--ink);font-weight:600}
+.end{gap:18px}
+.end>*{max-width:min(48%,720px)}.end>img{max-width:none}.end>.fine{margin-top:6px;max-width:min(38%,540px)}.end>div{margin-bottom:28px}
 .go{display:inline-flex;align-items:center;min-height:56px;padding:0 30px;margin-top:34px;border-radius:16px;background:var(--accent);color:var(--on);font-weight:650;text-decoration:none}
 .go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .addr{margin-top:20px;font-size:20px;color:var(--dim)}
@@ -45,7 +45,8 @@ img{display:block;max-width:100%}
 .cover--grid{align-content:end}
 .cover--grid::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 20%,var(--ground) 88%)}
 @media (max-width:760px){
- .cover,.app{align-content:end;padding-bottom:max(40px,env(safe-area-inset-bottom))}
+ .end>*,.end>.fine{max-width:none}
+ .cover,.app,.end{align-content:end;padding-bottom:max(40px,env(safe-area-inset-bottom))}
  .cover__txt{max-width:none}
  .cover__obj{height:62%;object-position:82% 50%;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
  .feat{grid-template-columns:1fr;padding-block:72px;gap:44px}.feat--flip .feat__txt{order:0}
@@ -56,7 +57,7 @@ img{display:block;max-width:100%}
  .mosaic{grid-template-columns:repeat(2,1fr);height:70%}
 }
 @page{size:1600px 900px;margin:0}
-@media print{html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.s{height:900px;min-height:0;width:1600px;break-after:page;break-inside:avoid}.s:last-child{break-after:auto}.feat__pic{height:900px}.phone{height:760px;box-shadow:0 0 0 1.5px #8c8c91}.phone--back{margin-top:90px}.mac{box-shadow:none}.go{margin-top:24px}}
+@media print{html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.s{height:900px;min-height:0;width:1600px;break-after:page;break-inside:avoid}.s:last-child{break-after:auto}.feat__pic{height:900px}.phone{height:700px;box-shadow:0 0 0 1.5px #8c8c91}.phone--back{margin-top:90px}.mac{box-shadow:none}.go{margin-top:24px}}
 </style>
 </head>
 <body class="dark">
@@ -66,7 +67,7 @@ img{display:block;max-width:100%}
 <section class="s feat feat--flip"><div class="feat__txt"><h2>Breathe with it.</h2><p>A slow circle, a count, nothing to get right. Techniques that are not for everyone say so before you begin.</p></div><div class="feat__pic"><figure class="phone "><img src="assets/pitch/3.webp" alt="SoulCap: Breathe with it." loading="lazy" decoding="async"></figure></div></section>
 <section class="s feat"><div class="feat__txt"><h2>Write it down. Nobody reads it.</h2><p>A private journal and a map of the people around you, stored only on your phone.</p></div><div class="feat__pic"><figure class="phone "><img src="assets/pitch/4.webp" alt="SoulCap: Write it down. Nobody reads it." loading="lazy" decoding="async"></figure><figure class="phone phone--back"><img src="assets/pitch/5.webp" alt="SoulCap: Write it down. Nobody reads it." loading="lazy" decoding="async"></figure></div></section>
 <section class="s keep"><h2>Yours, and only yours.</h2><div class="keep__cols"><div><h3>Stays on your device</h3><p>Check-ins, journal, people map, techniques and favourites.</p></div><div><h3>May leave it</h3><p><b>Nothing.</b> The app makes no third-party requests.</p></div><div><h3>Never</h3><p>No adverts, no trackers, no account.</p></div></div></section>
-<section class="s end"><div><h2>Open it now.</h2><p class="lead">Free, no account. Add it to your Home Screen and it works offline.</p><p><a class="go" href="./">Open SoulCap</a></p><p class="addr">shamikhahmed.github.io/SoulCap</p></div><p class="fine">SoulCap offers self-help tools. It isn't therapy, medical advice, a diagnosis or a crisis service.</p><p class="fine">Pictures show made-up sample data. © 2026 Capricorn Systems, Karachi.</p></section></main>
+<section class="s end"><img class="cover__obj" src="assets/pitch/object.webp" alt="" loading="lazy"><div><h2>Open it now.</h2><p class="lead">Free, no account. Add it to your Home Screen and it works offline.</p><p><a class="go" href="./">Open SoulCap</a></p><p class="addr">shamikhahmed.github.io/SoulCap</p></div><p class="fine">SoulCap offers self-help tools. It isn't therapy, medical advice, a diagnosis or a crisis service.</p><p class="fine">Pictures show made-up sample data. © 2026 Capricorn Systems, Karachi.</p></section></main>
 <script>(function(){
   var s=[].slice.call(document.querySelectorAll('.s'));
   function go(d){var y=scrollY+innerHeight/2,i=s.findIndex(function(e){return e.offsetTop+e.offsetHeight>y});i=Math.max(0,Math.min(s.length-1,(i<0?s.length-1:i)+d));s[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
